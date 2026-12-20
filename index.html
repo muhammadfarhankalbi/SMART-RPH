@@ -768,7 +768,7 @@ function paparLogo() {
   if (src) { img.src = src; img.style.display = 'inline-block'; } else { img.style.display = 'none'; }
 }
 
-/* --- BANK DATA --- */
+/* --- BANK DATA (SELAMAT / ANTI-CRASH) --- */
 function bankLalai() {
   return {
     global: {
@@ -788,11 +788,28 @@ function bankLalai() {
     '5': { tajuk: [], sk: [], sp: [] }
   };
 }
-function bacaBank() { try { return JSON.parse(localStorage.getItem(kunci('bank'))) || bankLalai(); } catch { return bankLalai(); } }
+function bacaBank() {
+  const lalai = bankLalai();
+  try {
+    const b = JSON.parse(localStorage.getItem(kunci('bank'))) || lalai;
+    b.global = Object.assign({}, lalai.global, b.global || {});
+    ['bidang','unit','induksi','aktiviti25','catatan'].forEach(k => {
+      if (!Array.isArray(b.global[k])) b.global[k] = lalai.global[k];
+    });
+    ['1','2','3','4','5'].forEach(tk => {
+      if (!b[tk] || typeof b[tk] !== 'object') b[tk] = { tajuk: [], sk: [], sp: [] };
+      ['tajuk','sk','sp'].forEach(k => {
+        if (!Array.isArray(b[tk][k])) b[tk][k] = [];
+      });
+    });
+    return b;
+  } catch { return lalai; }
+}
 function simpanBank(b) { localStorage.setItem(kunci('bank'), JSON.stringify(b)); hantarKeCloud(); }
 function isiDD(id, arr, label) {
   const s = document.getElementById(id); if (!s) return;
-  s.innerHTML = `<option value="">${label}</option>` + arr.map(x => `<option value="${x}">${x}</option>`).join('');
+  const senarai = Array.isArray(arr) ? arr : [];
+  s.innerHTML = `<option value="">${label}</option>` + senarai.map(x => `<option value="${x}">${x}</option>`).join('');
 }
 function tukarTingkatanAktif() {
   const tk = document.getElementById('pilih-tingkatan-level').value;
@@ -822,16 +839,23 @@ function simpanModalTambah() {
   const baris = document.getElementById('modal-tambah-teks').value.split('\n').map(s => s.trim()).filter(Boolean);
   if (!baris.length) return;
   const b = bacaBank(), tk = document.getElementById('pilih-tingkatan-level').value;
-  if (GLOBAL_KAT.includes(katModal)) b.global[katModal].push(...baris);
-  else { if (!b[tk]) b[tk] = { tajuk: [], sk: [], sp: [] }; b[tk][katModal].push(...baris); }
+  if (GLOBAL_KAT.includes(katModal)) {
+    if (!b.global) b.global = {};
+    if (!Array.isArray(b.global[katModal])) b.global[katModal] = [];
+    b.global[katModal].push(...baris);
+  } else {
+    if (!b[tk]) b[tk] = { tajuk: [], sk: [], sp: [] };
+    if (!Array.isArray(b[tk][katModal])) b[tk][katModal] = [];
+    b[tk][katModal].push(...baris);
+  }
   simpanBank(b); tukarTingkatanAktif(); tutupModal('modal-tambah'); toast(`${baris.length} item ditambah!`);
 }
 function padamDariDropdown(kat, idSel) {
   const val = document.getElementById(idSel).value; if (!val) return toast('Pilih item dahulu.');
   bukaModalSah(`Padam "${val}" daripada senarai?`, () => {
     const b = bacaBank(), tk = document.getElementById('pilih-tingkatan-level').value;
-    if (GLOBAL_KAT.includes(kat)) b.global[kat] = b.global[kat].filter(x => x !== val);
-    else b[tk][kat] = b[tk][kat].filter(x => x !== val);
+    if (GLOBAL_KAT.includes(kat)) b.global[kat] = (b.global[kat] || []).filter(x => x !== val);
+    else b[tk][kat] = (b[tk][kat] || []).filter(x => x !== val);
     simpanBank(b); tukarTingkatanAktif(); toast('Item dipadam.');
   });
 }
@@ -862,7 +886,9 @@ function padamBankIdx(i) {
 function tambahChip(jenis, sel) { if (!sel.value) return; chipData[jenis].push(sel.value); sel.value = ''; renderChips(jenis); }
 function buangChip(jenis, idx) { chipData[jenis].splice(idx, 1); renderChips(jenis); }
 function renderChips(jenis) {
-  document.getElementById('chips-' + jenis).innerHTML = chipData[jenis].map((txt, i) => `
+  const el = document.getElementById('chips-' + jenis);
+  if (!el) return;
+  el.innerHTML = (chipData[jenis] || []).map((txt, i) => `
     <div class="chip-box"><span class="jawi">${txt}</span>
       <button type="button" class="btn btn-danger btn-icon no-print" onclick="buangChip('${jenis}', ${i})">×</button>
     </div>`).join('');
