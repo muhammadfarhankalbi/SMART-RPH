@@ -473,7 +473,7 @@
   </section>
 </main>
 
-<!-- MODAL PENGESAHAN PADAM (SUDAH DIBAIKI LENGKAP) -->
+<!-- MODAL PENGESAHAN PADAM -->
 <div class="modal-backdrop" id="modal-sah">
   <div class="modal-box" style="max-width:420px;">
     <h3 style="margin:0 0 10px; color:var(--maroon);">Pengesahan Padam</h3>
@@ -490,9 +490,9 @@
   <div class="modal-box" style="max-width:480px;">
     <h3 style="margin:0 0 8px; color:var(--maroon);">🔑 Kod Sync Peribadi (Telefon ↔ Tablet ↔ Laptop)</h3>
     <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">
-      Masukkan <strong>Kod Rahsia Peribadi</strong> anda yang sama di telefon, tablet, dan laptop (contoh: <code>ustazfarhan2026</code>) supaya semua data diselaraskan secara automatik dan <strong>guru lain tidak boleh melihat data anda</strong>.
+      Masukkan <strong>Kod Rahsia Peribadi</strong> anda yang sama di telefon, tablet, dan laptop (contoh: <code>Farhan99</code>) supaya semua data diselaraskan secara automatik dan <strong>guru lain tidak boleh melihat data anda</strong>.
     </p>
-    <input type="text" id="input-kod-sync" placeholder="Contoh: ustazfarhan2026" />
+    <input type="text" id="input-kod-sync" placeholder="Contoh: Farhan99" />
     <div class="modal-actions">
       <button type="button" class="btn btn-outline" onclick="tutupModal('modal-sync')">Batal</button>
       <button type="button" class="btn btn-primary" onclick="simpanKodSync()">💾 Aktifkan Sync</button>
@@ -557,17 +557,17 @@
 
 <script>
 /* =========================================================
-   TAMPAL CONFIG FIREBASE ANDA DI SINI UNTUK AUTO-SYNC
-   (Jika dibiarkan kosong, app berjalan dalam Mod Peranti/Backup)
+   CONFIG FIREBASE ANDA (SUDAH DIMASUKKAN)
 ========================================================= */
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  databaseURL: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyBFGyeKA6n4NkSYFNHi47vaiTbfeS9qfPE",
+  authDomain: "smart-rph.firebaseapp.com",
+  databaseURL: "https://smart-rph-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "smart-rph",
+  storageBucket: "smart-rph.firebasestorage.app",
+  messagingSenderId: "344662519407",
+  appId: "1:344662519407:web:ddd098858cf1aae178279a",
+  measurementId: "G-G0YQK7X0ZM"
 };
 
 let db = null;
@@ -637,7 +637,7 @@ function simpanKodSync() {
   localStorage.setItem(K_SYNC_CODE, kod);
   tutupModal('modal-sync');
   if (!firebaseAktif) {
-    toast('Kod disimpan. Tambah FIREBASE_CONFIG dalam index.html untuk auto-sync awan.');
+    toast('Firebase tidak aktif.');
     return;
   }
   dengarCloudSync();
@@ -652,7 +652,7 @@ function kemaskiniBadgeSync() {
     b.textContent = `● Sync Aktif (${kod})`;
   } else {
     b.className = 'sync-badge';
-    b.textContent = 'Mod Peranti (Backup JSON)';
+    b.textContent = 'Mod Peranti (Offline)';
   }
 }
 function hantarKeCloud() {
@@ -881,7 +881,7 @@ function kiraBakiRefleksi() {
   document.getElementById('rph-ref-tidak').value = Math.max(0, h - y);
 }
 
-/* --- TAKWIM (DENGAN PENGESAHAN PADAM YANG SUDAH DIBAIKI) --- */
+/* --- TAKWIM --- */
 function takwimLalai() {
   return [
     { minggu: 1, mula: '2027-01-04' }, { minggu: 2, mula: '2027-01-11' },
