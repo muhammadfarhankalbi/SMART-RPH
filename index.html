@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#4A0E1B" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="e-RPH Jawi" />
-  <link id="pwa-manifest-link" rel="manifest" href="" />
-  <title>e-RPH Pendidikan Islam (جاوي)</title>
-  <!-- Google Fonts: Amiri, Noto Naskh Arabic (Jawi) & Plus Jakarta Sans (UI) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>SMART e-RPH Pendidikan Islam (جاوي)</title>
+  <meta name="theme-color" content="#6B1628" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDK (Auto-Sync Percuma) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <style>
     :root {
       --maroon-dark: #4A0E1B;
@@ -25,2669 +25,1153 @@
       --text-dark: #2B181C;
       --text-muted: #6C555A;
       --border-gold: rgba(197, 160, 89, 0.45);
-      --ref-blue: #1D5B9B;
-      --ref-blue-bg: #EFF6FF;
+      --blue-ref: #1D5B9B;
       --danger: #B42318;
-      --danger-bg: #FEF3F2;
-      --danger-border: #FECDCA;
       --success: #067647;
-      --success-bg: #ECFDF3;
-      --success-border: #ABEFC6;
-      --shadow-soft: 0 6px 22px rgba(74, 14, 27, 0.08);
     }
 
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       font-family: 'Plus Jakarta Sans', sans-serif;
       color: var(--text-dark);
       background-color: var(--cream);
-      /* Corak SVG halus bermotifkan Islamik + Batik Melayu */
-      background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg stroke='%23C5A059' stroke-opacity='0.18' stroke-width='1'%3E%3Cpath d='M40 0l10 30 30 10-30 10-10 30-10-30L0 40l30-10z'/%3E%3Ccircle cx='40' cy='40' r='12'/%3E%3Ccircle cx='40' cy='40' r='4'/%3E%3Cpath d='M0 0l14 14M80 0L66 14M0 80l14-14M80 80L66 66'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-      background-size: 80px 80px;
+      background-image:
+        radial-gradient(circle at 25px 25px, rgba(197, 160, 89, 0.14) 2px, transparent 0),
+        radial-gradient(circle at 75px 75px, rgba(107, 22, 40, 0.08) 2px, transparent 0);
+      background-size: 100px 100px;
       line-height: 1.5;
-      min-height: 100vh;
     }
+    .jawi { font-family: 'Noto Naskh Arabic', 'Amiri', serif; direction: rtl; text-align: right; line-height: 1.9; }
+    .biru { color: var(--blue-ref) !important; font-weight: 600; }
 
-    .jawi {
-      font-family: 'Noto Naskh Arabic', 'Amiri', serif;
-      direction: rtl;
-      text-align: right;
-      line-height: 1.9;
-    }
-
-    /* ==================== HEADER ==================== */
+    /* Header & Multi-user Bar */
     .header {
-      background: linear-gradient(135deg, var(--maroon-dark) 0%, var(--maroon) 55%, var(--maroon-light) 100%);
-      color: #fff;
-      padding: 16px 20px;
-      border-bottom: 4px solid var(--gold);
-      box-shadow: 0 4px 18px rgba(74, 14, 27, 0.28);
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      background: linear-gradient(135deg, var(--maroon-dark) 0%, var(--maroon) 60%, var(--maroon-light) 100%);
+      color: #fff; padding: 14px 18px; border-bottom: 4px solid var(--gold);
+      box-shadow: 0 4px 16px rgba(74, 14, 27, 0.25);
     }
-
-    .header-inner {
-      max-width: 1240px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .profile-bar {
-      width: 100%;
-      max-width: 1240px;
-      margin: 10px auto 0;
-      padding-top: 10px;
-      border-top: 1px solid rgba(226, 194, 117, 0.3);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.82rem;
-    }
-
-    .profile-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .profile-controls select {
-      width: auto;
-      min-width: 185px;
-      padding: 6px 10px;
-      background: #fff;
-      color: var(--maroon-dark);
-      border: 1.5px solid var(--gold-light);
-      font-weight: 700;
-      font-size: 0.82rem;
-    }
-
-    .profile-label {
-      color: var(--gold-light);
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: rgba(226, 194, 117, 0.16);
-      border: 1.5px solid var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.45rem;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .brand-icon img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #fff;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      color: var(--gold-light);
-      letter-spacing: 0.2px;
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 0.82rem;
-      color: #f4e8ea;
-    }
-
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
+    .header-inner { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 1.25rem; color: var(--gold-light); }
+    .brand p { margin: 2px 0 0; font-size: 0.8rem; color: #f3e6e8; }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
     .tab-btn {
-      background: rgba(255, 255, 255, 0.11);
-      color: #fff;
-      border: 1px solid rgba(226, 194, 117, 0.45);
-      padding: 8px 13px;
-      border-radius: 10px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(226,194,117,0.45);
+      padding: 7px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
     }
+    .tab-btn.active { background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: var(--maroon-dark); border-color: var(--gold-light); }
 
-    .tab-btn:hover { background: rgba(226, 194, 117, 0.22); }
-
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
-      color: var(--maroon-dark);
-      border-color: var(--gold-light);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    .user-bar {
+      background: #fff; border-bottom: 1px solid var(--border-gold); padding: 8px 18px;
+      font-size: 0.82rem;
     }
-
-    /* ==================== LAYOUT ==================== */
-    .container {
-      max-width: 1240px;
-      margin: 20px auto 48px;
-      padding: 0 14px;
+    .user-bar-inner {
+      max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 8px;
     }
-
-    .panel {
-      display: none;
-      animation: fadeIn 0.22s ease;
+    .sync-badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px;
+      border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      background: #F4F3FF; color: #5925DC; border: 1px solid #D9D6FE;
     }
+    .sync-badge.online { background: #ECFDF3; color: var(--success); border-color: #ABEFC6; }
 
+    .container { max-width: 1200px; margin: 16px auto 40px; padding: 0 14px; }
+    .panel { display: none; }
     .panel.active { display: block; }
+    .card { background: #fff; border: 1px solid var(--border-gold); border-radius: 14px; padding: 18px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(74,14,27,0.06); }
+    .card-title { margin: 0 0 14px; font-size: 1.05rem; color: var(--maroon); border-bottom: 2px solid var(--cream-dark); padding-bottom: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    .btn { display: inline-flex; align-items: center; gap: 5px; border: none; border-radius: 8px; padding: 7px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer; font-family: inherit; text-decoration: none; }
+    .btn-primary { background: linear-gradient(135deg, var(--maroon), var(--maroon-dark)); color: var(--gold-light); border: 1px solid var(--gold); }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: var(--maroon-dark); }
+    .btn-outline { background: #fff; color: var(--maroon); border: 1px solid var(--maroon); }
+    .btn-danger { background: #FEF3F2; color: var(--danger); border: 1px solid #FECDCA; }
+    .btn-success { background: #ECFDF3; color: var(--success); border: 1px solid #ABEFC6; }
+    .btn-icon { padding: 5px 9px; min-width: 32px; justify-content: center; }
+
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%; padding: 7px 9px; border: 1px solid #D5C7BC; border-radius: 8px; font-size: 0.88rem; background: #fff; color: var(--text-dark); font-family: inherit;
     }
+    .control-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; background: var(--cream); border: 1px solid var(--border-gold); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    .control-group { flex: 1; min-width: 140px; }
+    .control-group label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--maroon); margin-bottom: 4px; }
+    .picker-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .picker-row select { flex: 1; }
 
-    .card {
-      background: rgba(255, 255, 255, 0.98);
-      border: 1px solid var(--border-gold);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow-soft);
+    /* Chip Box */
+    .chips-container { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .chip-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #fff; border: 1px solid var(--gold); border-right: 4px solid var(--maroon);
+      border-radius: 8px; padding: 6px 10px; direction: rtl;
     }
+    .chip-box span { flex: 1; font-family: 'Noto Naskh Arabic', serif; font-size: 1rem; }
 
-    .card-title {
-      margin: 0 0 16px;
-      font-size: 1.06rem;
-      font-weight: 700;
-      color: var(--maroon-dark);
-      border-bottom: 2px solid var(--cream-dark);
-      padding-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    /* ==================== BUTTONS ==================== */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: none;
-      border-radius: 9px;
-      padding: 8px 13px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.16s ease;
-      white-space: nowrap;
-    }
-
-    .btn:active { transform: scale(0.97); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--maroon) 0%, var(--maroon-dark) 100%);
-      color: var(--gold-light);
-      border: 1px solid var(--gold);
-    }
-    .btn-primary:hover { filter: brightness(1.1); }
-
-    .btn-gold {
-      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
-      color: var(--maroon-dark);
-      border: 1px solid rgba(74, 14, 27, 0.15);
-    }
-    .btn-gold:hover { filter: brightness(1.05); }
-
-    .btn-outline {
-      background: #fff;
-      color: var(--maroon);
-      border: 1px solid var(--maroon);
-    }
-    .btn-outline:hover { background: var(--cream); }
-
-    .btn-success {
-      background: var(--success-bg);
-      color: var(--success);
-      border: 1px solid var(--success-border);
-    }
-
-    .btn-danger {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border: 1px solid var(--danger-border);
-    }
-    .btn-danger:hover { background: #FEE4E2; }
-
-    .btn-icon {
-      padding: 5px 9px;
-      font-size: 0.85rem;
-      min-width: 34px;
-      height: 34px;
-    }
-
-    /* ==================== INPUTS ==================== */
-    input[type="text"],
-    input[type="number"],
-    input[type="date"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #D5C5B6;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      background: #fff;
-      color: var(--text-dark);
-      font-family: inherit;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--maroon);
-      box-shadow: 0 0 0 3px rgba(107, 22, 40, 0.12);
-    }
-
-    /* ==================== CONTROL BAR & JAWI KEYBOARD ==================== */
-    .control-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: flex-end;
-      background: var(--cream);
-      border: 1px solid var(--border-gold);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-
-    .control-group {
-      flex: 1;
-      min-width: 170px;
-    }
-
-    .control-group label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--maroon-dark);
-      margin-bottom: 5px;
-    }
-
-    .logo-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .logo-thumb {
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
-      border: 1px solid var(--gold);
-      background: #fff;
-      object-fit: contain;
-      padding: 2px;
-    }
-
-    .jawi-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      background: var(--cream-dark);
-      border: 1px solid var(--border-gold);
-      border-radius: 10px;
-      padding: 8px 12px;
-      margin-bottom: 16px;
-    }
-
-    .jawi-toolbar span {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--maroon-dark);
-      margin-right: 4px;
-    }
-
-    .jawi-key {
-      font-family: 'Noto Naskh Arabic', serif;
-      font-size: 1.2rem;
-      line-height: 1.2;
-      background: #fff;
-      border: 1px solid var(--gold);
-      color: var(--maroon-dark);
-      border-radius: 7px;
-      padding: 3px 11px;
-      cursor: pointer;
-    }
-
-    .jawi-key:hover { background: var(--gold-light); }
-
-    /* ==================== OFFICIAL RPH TEMPLATE ==================== */
-    .rph-wrap { overflow-x: auto; }
-
-    .rph-table {
-      width: 100%;
-      border-collapse: collapse;
-      direction: rtl;
-      background: #fff;
-      border: 2.5px solid var(--maroon-dark);
-    }
-
-    .rph-table th, .rph-table td {
-      border: 1px solid var(--maroon);
-      padding: 9px 10px;
-      vertical-align: top;
-      text-align: right;
-    }
-
+    /* Official RPH Table */
+    .rph-table { width: 100%; border-collapse: collapse; direction: rtl; background: #fff; border: 2px solid var(--maroon-dark); }
+    .rph-table th, .rph-table td { border: 1px solid var(--maroon); padding: 8px 10px; vertical-align: top; text-align: right; }
+    .rph-table .sub-header { background: var(--cream-dark); color: var(--maroon-dark); font-weight: 700; font-family: 'Noto Naskh Arabic', serif; font-size: 0.96rem; }
     .rph-title-banner {
       background: linear-gradient(90deg, var(--maroon-dark), var(--maroon), var(--maroon-dark));
-      color: var(--gold-light);
-      text-align: center !important;
-      padding: 12px 16px !important;
-      border-bottom: 3px solid var(--gold) !important;
+      color: var(--gold-light); text-align: center !important; font-family: 'Noto Naskh Arabic', serif; font-size: 1.4rem; padding: 10px;
     }
+    .akt-stage { background: var(--cream); border: 1px solid var(--border-gold); border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+    .akt-stage-head { font-family: 'Noto Naskh Arabic', serif; font-weight: 700; color: var(--maroon-dark); margin-bottom: 6px; font-size: 0.96rem; }
 
-    .banner-inner {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .banner-logo {
-      max-height: 58px;
-      max-width: 72px;
-      object-fit: contain;
-      background: #fff;
-      border-radius: 8px;
-      padding: 3px;
-      border: 1.5px solid var(--gold-light);
-    }
-
-    .banner-title-text {
-      font-family: 'Noto Naskh Arabic', 'Amiri', serif;
-      font-size: 1.65rem;
-      font-weight: 700;
-      color: var(--gold-light);
-    }
-
-    .sub-header {
-      background: var(--cream-dark);
-      color: var(--maroon-dark);
-      font-family: 'Noto Naskh Arabic', 'Amiri', serif;
-      font-size: 1.02rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .picker-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
-      direction: ltr;
-    }
-
-    .picker-row select, .picker-row input[type="text"] {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .picker-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--maroon);
-      min-width: 78px;
-      text-align: left;
-    }
-
-    .bidang-inputs {
-      display: grid;
-      grid-template-columns: 1fr 1fr 2fr;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    /* 5-Stage Fixed Activity Table */
-    .akt-subtable {
-      width: 100%;
-      border-collapse: collapse;
-      direction: rtl;
-    }
-
-    .akt-subtable td {
-      border: 1px solid rgba(107, 22, 40, 0.35);
-      padding: 8px;
-      vertical-align: top;
-    }
-
-    .akt-stage-label {
-      width: 140px;
-      background: var(--cream);
-      color: var(--maroon-dark);
-      font-family: 'Noto Naskh Arabic', 'Amiri', serif;
-      font-size: 0.98rem;
-      font-weight: 700;
-      text-align: center !important;
-      white-space: normal;
-    }
-
-    /* Kotak Berasingan (Chip Cards) untuk 5 minit Set Induksi & 25 minit Aktiviti */
-    .akt-cards-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .akt-card {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      background: #FAF6F0;
-      border: 1px solid var(--gold);
-      border-right: 4px solid var(--maroon);
-      border-radius: 8px;
-      padding: 7px 10px;
-      direction: rtl;
-    }
-
-    .akt-card-text {
-      flex: 1;
-      font-family: 'Noto Naskh Arabic', 'Amiri', serif;
-      font-size: 0.98rem;
-      line-height: 1.75;
-      color: var(--text-dark);
-      white-space: pre-wrap;
-    }
-
-    .akt-card-remove {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border: 1px solid var(--danger-border);
-      border-radius: 6px;
-      width: 26px;
-      height: 26px;
-      line-height: 1;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .akt-card-remove:hover { background: #FEE4E2; }
-
-    /* ==================== REFLEKSI & CATATAN BIRU (#1D5B9B) ==================== */
-    .ref-blue-cell {
-      background: var(--ref-blue-bg);
-      color: var(--ref-blue) !important;
-    }
-
-    .ref-blue-text {
-      color: var(--ref-blue) !important;
-      font-weight: 600;
-    }
-
-    .ref-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-      color: var(--ref-blue);
-    }
-
-    .ref-fraction {
-      direction: ltr;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      color: var(--ref-blue);
-    }
-
-    .ref-fraction input {
-      width: 64px;
-      text-align: center;
-      font-weight: 700;
-      color: var(--ref-blue) !important;
-      border-color: rgba(29, 91, 155, 0.45);
-    }
-
-    .ref-readonly {
-      background: #E0EEFF !important;
-      color: var(--ref-blue) !important;
-    }
-
-    .catatan-blue-input {
-      color: var(--ref-blue) !important;
-      font-weight: 600;
-      border-color: rgba(29, 91, 155, 0.45) !important;
-    }
-
-    /* ==================== TIMETABLE GRID (ROWSPAN BERCANTUM) ==================== */
+    /* Timetable Grid */
     .table-wrap { overflow-x: auto; }
-
-    .timetable {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 820px;
-      background: #fff;
-    }
-
-    .timetable th, .timetable td {
-      border: 1px solid #DECBB8;
-      padding: 6px;
-      text-align: center;
-      vertical-align: middle;
-      font-size: 0.82rem;
-    }
-
-    .timetable th {
-      background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
-      color: var(--gold-light);
-      padding: 9px 6px;
-      font-size: 0.86rem;
-    }
-
-    .timetable tr.rehat-row td {
-      background: #F6ECD9;
-      color: var(--maroon-dark);
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      padding: 8px;
-    }
-
-    .tt-time-col {
-      background: var(--cream);
-      color: var(--maroon-dark);
-      font-weight: 700;
-      width: 112px;
-      white-space: nowrap;
-    }
-
+    .timetable { width: 100%; border-collapse: collapse; min-width: 780px; }
+    .timetable th, .timetable td { border: 1px solid #DECBB8; padding: 6px; text-align: center; vertical-align: middle; font-size: 0.82rem; }
+    .timetable th { background: var(--maroon); color: var(--gold-light); padding: 8px; }
+    .timetable tr.rehat-row td { background: #F6ECD9; color: var(--maroon-dark); font-weight: 700; }
     .tt-block {
-      background: #FDF4F5;
-      border: 1.5px solid var(--maroon);
-      border-left: 5px solid var(--maroon);
-      border-radius: 8px;
-      padding: 8px 6px;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
+      background: #FDF6F7; border: 1px solid var(--maroon); border-left: 4px solid var(--maroon);
+      border-radius: 6px; padding: 6px; text-align: center;
     }
+    .tt-block.siap { background: #ECFDF3; border-color: var(--success); border-left-color: var(--success); }
 
-    .tt-block.siap {
-      background: var(--success-bg);
-      border-color: var(--success);
-      border-left-color: var(--success);
-    }
-
-    .tt-class-name {
-      font-weight: 700;
-      font-size: 0.92rem;
-      color: var(--maroon-dark);
-    }
-
-    .tt-block.siap .tt-class-name { color: var(--success); }
-
-    .tt-actions {
-      display: flex;
-      gap: 4px;
-      margin-top: 4px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    /* ==================== LIST ITEMS ==================== */
-    .list-item {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      border: 1px solid var(--border-gold);
-      border-right: 5px solid var(--maroon);
-      border-radius: 11px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      background: #fff;
-    }
-
-    .week-group-header {
-      background: var(--cream-dark);
-      color: var(--maroon-dark);
-      border-left: 4px solid var(--gold);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.92rem;
-      margin: 14px 0 8px;
-    }
-
-    .badge {
-      display: inline-block;
-      background: var(--cream-dark);
-      color: var(--maroon-dark);
-      border: 1px solid var(--gold);
-      border-radius: 999px;
-      padding: 2px 10px;
-      font-size: 0.74rem;
-      font-weight: 700;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 26px 14px;
-      background: var(--cream);
-      border: 1.5px dashed var(--gold);
-      border-radius: 12px;
-      color: var(--text-muted);
-      font-size: 0.86rem;
-    }
-
-    /* ==================== MODALS & TOAST ==================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(43, 24, 28, 0.62);
-      backdrop-filter: blur(2px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      padding: 16px;
-    }
-
+    /* Modal & Toast */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(43,24,28,0.6); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 14px; }
     .modal-backdrop.show { display: flex; }
-
-    .modal-box {
-      background: #fff;
-      border: 2px solid var(--gold);
-      border-radius: 16px;
-      max-width: 540px;
-      width: 100%;
-      max-height: 92vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
-    }
-
-    .modal-box.modal-lg { max-width: 920px; }
-
-    .modal-header {
-      background: var(--maroon);
-      color: var(--gold-light);
-      padding: 12px 18px;
-      font-weight: 700;
-      font-size: 0.98rem;
-      border-bottom: 2px solid var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-body {
-      padding: 18px;
-      overflow-y: auto;
-      flex: 1;
-    }
-
-    .modal-footer {
-      padding: 12px 18px;
-      background: var(--cream);
-      border-top: 1px solid var(--border-gold);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--maroon-dark);
-      color: var(--gold-light);
-      border: 1.5px solid var(--gold);
-      padding: 10px 20px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      z-index: 10000;
-      display: none;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-      text-align: center;
-      max-width: 92vw;
-    }
-
-    .toast.show { display: block; animation: fadeIn 0.2s ease; }
-
-    @media (max-width: 720px) {
-      .bidang-inputs { grid-template-columns: 1fr; }
-      .picker-label { display: none; }
-      .akt-stage-label { width: 92px; font-size: 0.85rem; }
-    }
+    .modal-box { background: #fff; border: 2px solid var(--gold); border-radius: 14px; max-width: 760px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px; box-shadow: 0 14px 36px rgba(0,0,0,0.3); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--maroon-dark); color: var(--gold-light); border: 1px solid var(--gold); padding: 9px 18px; border-radius: 999px; font-size: 0.84rem; z-index: 10000; display: none; }
+    .toast.show { display: block; }
 
     @media print {
+      .header, .user-bar, .no-print, .nav-tabs, .control-bar, .toast, .modal-backdrop { display: none !important; }
       body { background: #fff !important; }
-      .header, .no-print, .nav-tabs, .control-bar, .jawi-toolbar, .toast, .modal-backdrop { display: none !important; }
-      .panel { display: none !important; }
-      #panel-rph { display: block !important; }
-      .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
-      .rph-table input, .rph-table textarea, .rph-table select {
-        border: none !important; background: transparent !important; padding: 2px !important; resize: none !important; appearance: none;
-      }
-      .akt-card-remove { display: none !important; }
-      .ref-blue-cell, .ref-blue-text, .catatan-blue-input, .ref-fraction input {
-        color: #1D5B9B !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
-      }
+      .card { border: none; box-shadow: none; padding: 0; }
     }
   </style>
 </head>
 <body>
 
-  <!-- ==================== HEADER ==================== -->
-  <header class="header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-icon" id="header-logo-wrap">🕌</div>
-        <div>
-          <h1>e-RPH Pendidikan Islam (جاوي)</h1>
-          <p>Sistem RPH, Jadual Waktu (Timetable) &amp; Takwim Mingguan Interaktif</p>
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <h1>e-RPH Pendidikan Islam (جاوي)</h1>
+      <p>Sistem RPH, Jadual Waktu &amp; Takwim Mingguan Interaktif</p>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="bukaTab('rph', this)">📝 Bina RPH</button>
+      <button class="tab-btn" onclick="bukaTab('jadual', this)">🗓️ Jadual Waktu</button>
+      <button class="tab-btn" onclick="bukaTab('rekod', this)">📚 Rekod &amp; Mingguan</button>
+      <button class="tab-btn" onclick="bukaTab('takwim', this)">📅 Takwim Minggu</button>
+      <button class="tab-btn" onclick="bukaTab('bank', this)">🗂️ Bank Data</button>
+    </nav>
+  </div>
+</header>
+
+<!-- Bar Multi-User & Auto-Sync -->
+<div class="user-bar no-print">
+  <div class="user-bar-inner">
+    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+      <strong>👤 Profil:</strong>
+      <select id="pilih-profil" onchange="tukarProfil(this.value)" style="width:auto; padding:4px 8px; font-size:0.8rem;"></select>
+      <button class="btn btn-outline" style="padding:4px 8px; font-size:0.76rem;" onclick="tambahProfil()">+ Guru Baharu</button>
+      <button class="btn btn-danger" style="padding:4px 8px; font-size:0.76rem;" onclick="sahkanPadamProfil()">Padam</button>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+      <span id="status-sync" class="sync-badge">Mod Peranti (Offline)</span>
+      <button class="btn btn-gold" style="padding:4px 9px; font-size:0.76rem;" onclick="bukaModalSync()">🔑 Kod Sync Peribadi</button>
+      <button class="btn btn-outline" style="padding:4px 9px; font-size:0.76rem;" onclick="eksportJSON()">Backup</button>
+      <button class="btn btn-outline" style="padding:4px 9px; font-size:0.76rem;" onclick="document.getElementById('import-json').click()">Restore</button>
+      <input type="file" id="import-json" accept=".json" style="display:none;" onchange="importJSON(event)" />
+    </div>
+  </div>
+</div>
+
+<main class="container">
+
+  <!-- PANEL 1: BINA RPH -->
+  <section id="panel-rph" class="panel active">
+    <div class="card">
+      <div class="card-title">
+        <span>Borang RPH Rasmi (Templat Jawi)</span>
+        <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="kosongkanBorang()">🔄 Baharu</button>
+          <button class="btn btn-outline" onclick="bukaPratontonSemasa()">👁️ Pratonton</button>
+          <button class="btn btn-gold" onclick="muatTurunSatuWord()">📄 Word</button>
+          <button class="btn btn-primary" onclick="simpanRPH()">💾 Simpan RPH</button>
         </div>
       </div>
-      <nav class="nav-tabs" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="rph" onclick="bukaTab('rph')">📝 Bina RPH</button>
-        <button type="button" class="tab-btn" data-tab="jadual" onclick="bukaTab('jadual')">🗓️ Jadual Waktu</button>
-        <button type="button" class="tab-btn" data-tab="rekod" onclick="bukaTab('rekod')">📚 Rekod &amp; Mingguan</button>
-        <button type="button" class="tab-btn" data-tab="takwim" onclick="bukaTab('takwim')">📅 Takwim Minggu</button>
-        <button type="button" class="tab-btn" data-tab="bank" onclick="bukaTab('bank')">🗂️ Bank Data</button>
-      </nav>
-    </div>
-    <!-- Bar Profil Guru (Multi-User) & Backup/Restore -->
-    <div class="profile-bar no-print">
-      <div class="profile-controls">
-        <span class="profile-label">👤 Profil Aktif:</span>
-        <select id="pilih-profil-guru" onchange="tukarProfilGuru(this.value)" title="Tukar Profil Guru"></select>
-        <button type="button" class="btn btn-gold" style="padding:5px 10px; font-size:0.78rem;" onclick="bukaModalProfilBaharu()">+ Guru Baharu</button>
-        <button type="button" class="btn btn-danger" style="padding:5px 10px; font-size:0.78rem;" onclick="sahkanPadamProfil()">🗑️ Padam Profil</button>
-      </div>
-      <div class="profile-controls">
-        <span id="status-awan" class="badge" style="background:rgba(255,255,255,0.18); color:#E2C275; border-color:rgba(226,194,117,0.55);">☁️ Menyambung Awan...</span>
-        <button type="button" id="btn-pasang-app" class="btn btn-gold" style="padding:5px 10px; font-size:0.78rem;" onclick="pasangSebagaiApp()">📲 Pasang App</button>
-        <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:0.78rem;" onclick="bukaModalIdPeribadi()">🔑 ID Peribadi</button>
-        <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:0.78rem;" onclick="eksportBackupJSON()">⬇️ Backup (JSON)</button>
-        <label class="btn btn-outline" style="padding:5px 10px; font-size:0.78rem; margin:0; cursor:pointer;">
-          ⬆️ Restore (JSON)
-          <input type="file" id="input-restore-json" accept="application/json,.json" style="display:none;" onchange="importBackupJSON(this)" />
-        </label>
-      </div>
-    </div>
-  </header>
 
-  <main class="container">
-
-    <!-- ==================== TAB 1: BINA RPH ==================== -->
-    <section id="panel-rph" class="panel active">
-      <div class="card">
-        <div class="card-title">
-          <span>Borang RPH Rasmi (Templat Jawi RTL)</span>
-          <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-outline" onclick="kosongkanBorang()">🔄 Baharu</button>
-            <button type="button" class="btn btn-outline" onclick="bukaPratontonSemasa()">👁️ Pratonton</button>
-            <button type="button" class="btn btn-gold" onclick="muatTurunSatuWord()">📄 Muat Turun Word</button>
-            <button type="button" class="btn btn-primary" onclick="simpanRPH()">💾 Simpan RPH</button>
+      <div class="control-bar no-print">
+        <div class="control-group">
+          <label>Tingkatan (Tapis Automatik)</label>
+          <select id="pilih-tingkatan-level" onchange="tukarTingkatanAktif()">
+            <option value="1">Tingkatan 1</option>
+            <option value="2">Tingkatan 2</option>
+            <option value="3">Tingkatan 3</option>
+            <option value="4" selected>Tingkatan 4</option>
+            <option value="5">Tingkatan 5</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Pilih Minggu (Dari Takwim)</label>
+          <select id="rph-pilih-minggu-takwim" onchange="pilihMingguPadaBorang()"></select>
+        </div>
+        <div class="control-group">
+          <label>Logo Sekolah (PNG/JPG)</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="file" id="upload-logo" accept="image/*" onchange="muatNaikLogo(event)" style="font-size:0.75rem; padding:4px;" />
+            <button type="button" class="btn btn-danger btn-icon" title="Buang Logo" onclick="buangLogo()">🗑️</button>
           </div>
         </div>
+      </div>
 
-        <!-- Bar Kawalan -->
-        <div class="control-bar no-print">
-          <div class="control-group" style="min-width:210px;">
-            <label>Logo Sekolah (PNG / JPG)</label>
-            <div class="logo-controls">
-              <img id="logo-preview-mini" class="logo-thumb" style="display:none;" alt="Logo Sekolah" />
-              <label class="btn btn-outline" style="margin:0; cursor:pointer;">
-                🖼️ Muat Naik
-                <input type="file" id="input-logo-file" accept="image/*" style="display:none;" onchange="muatNaikLogo(this)" />
-              </label>
-              <button type="button" class="btn btn-danger" id="btn-buang-logo" style="display:none;" onclick="buangLogo()">🗑️</button>
+      <input type="hidden" id="edit-rph-id" value="" />
+      <table class="rph-table">
+        <tr>
+          <th colspan="6" class="rph-title-banner">
+            <div style="display:flex; align-items:center; justify-content:center; gap:12px;">
+              <img id="papar-logo-rph" src="" alt="" style="max-height:48px; display:none; border-radius:4px; background:#fff; padding:2px;" />
+              <span>رانچڠن ڤڠاجرن هارين</span>
             </div>
-          </div>
-          <div class="control-group">
-            <label for="pilih-tingkatan-level">Tingkatan (Tapis Tajuk, SK &amp; SP)</label>
-            <select id="pilih-tingkatan-level" onchange="tukarTingkatanAktif()">
-              <option value="1">Tingkatan 1</option>
-              <option value="2">Tingkatan 2</option>
-              <option value="3">Tingkatan 3</option>
-              <option value="4" selected>Tingkatan 4</option>
-              <option value="5">Tingkatan 5</option>
+          </th>
+        </tr>
+        <tr>
+          <td class="sub-header" style="width:12%;">ميڠݢو</td>
+          <td style="width:20%;"><input type="number" id="rph-minggu" min="1" value="1" /></td>
+          <td class="sub-header" style="width:12%;">تاريخ</td>
+          <td style="width:23%;"><input type="text" id="rph-tarikh" placeholder="4.1.2027" /></td>
+          <td class="sub-header" style="width:12%;">هاري</td>
+          <td style="width:21%;">
+            <select id="rph-hari" class="jawi">
+              <option value="اثنين">اثنين (Isnin)</option>
+              <option value="ثلاث">ثلاث (Selasa)</option>
+              <option value="اربعاء">اربعاء (Rabu)</option>
+              <option value="خميس">خميس (Khamis)</option>
+              <option value="جمعة">جمعة (Jumaat)</option>
             </select>
-          </div>
-          <div class="control-group">
-            <label for="rph-pilih-minggu-takwim">Pilih Minggu (Dari Takwim)</label>
-            <select id="rph-pilih-minggu-takwim" onchange="pilihMingguPadaBorang()"></select>
-          </div>
-        </div>
-
-        <!-- Papan Kekunci Huruf Jawi Tambahan -->
-        <div class="jawi-toolbar no-print">
-          <span>Huruf Jawi Tambahan:</span>
-          <button type="button" class="jawi-key" onclick="sisipJawi('ڤ')">ڤ</button>
-          <button type="button" class="jawi-key" onclick="sisipJawi('ڠ')">ڠ</button>
-          <button type="button" class="jawi-key" onclick="sisipJawi('ݢ')">ݢ</button>
-          <button type="button" class="jawi-key" onclick="sisipJawi('ڽ')">ڽ</button>
-          <button type="button" class="jawi-key" onclick="sisipJawi('چ')">چ</button>
-          <button type="button" class="jawi-key" onclick="sisipJawi('ۏ')">ۏ</button>
-          <button type="button" class="jawi-key" onclick="sisipJawi('ء')">ء</button>
-          <button type="button" class="jawi-key" onclick="sisipJawi('ي')">ي</button>
-          <button type="button" class="jawi-key" onclick="sisipJawi('ة')">ة</button>
-        </div>
-
-        <!-- Templat Rasmi RPH -->
-        <input type="hidden" id="edit-rph-id" value="" />
-        <div class="rph-wrap">
-          <table class="rph-table" id="jadual-rph-utama">
-            <tbody>
-              <tr>
-                <th colspan="6" class="rph-title-banner">
-                  <div class="banner-inner">
-                    <img id="rph-banner-logo" class="banner-logo" style="display:none;" alt="Logo Sekolah" />
-                    <span class="banner-title-text">رانچڠن ڤڠاجرن هارين</span>
-                  </div>
-                </th>
-              </tr>
-
-              <!-- Baris 1: ميڠݢو | تاريخ | هاري -->
-              <tr>
-                <td class="sub-header" style="width:12%;">ميڠݢو</td>
-                <td style="width:20%;"><input type="number" id="rph-minggu" min="1" value="1" /></td>
-                <td class="sub-header" style="width:12%;">تاريخ</td>
-                <td style="width:23%;"><input type="text" id="rph-tarikh" placeholder="4.1.2027" /></td>
-                <td class="sub-header" style="width:12%;">هاري</td>
-                <td style="width:21%;">
-                  <select id="rph-hari" class="jawi">
-                    <option value="اثنين">اثنين - Isnin</option>
-                    <option value="ثلاث">ثلاث - Selasa</option>
-                    <option value="اربعاء">اربعاء - Rabu</option>
-                    <option value="خميس">خميس - Khamis</option>
-                    <option value="جمعة">جمعة - Jumaat</option>
-                  </select>
-                </td>
-              </tr>
-
-              <!-- Baris 2: تيغكتن | ماس | جملة فلاجر -->
-              <tr>
-                <td class="sub-header">تيغكتن</td>
-                <td><input type="text" id="rph-kelas" class="jawi" value="4E" placeholder="4E / 2CD" onfocus="setAktif(this)" /></td>
-                <td class="sub-header">ماس</td>
-                <td><input type="text" id="rph-masa" value="7:00 – 8:00" /></td>
-                <td class="sub-header">جملة فلاجر</td>
-                <td>
-                  <div style="display:flex; align-items:center; gap:5px; direction:ltr;">
-                    <input type="number" id="rph-hadir" value="23" min="0" oninput="autoSyncRefleksi()" style="text-align:center;" />
-                    <strong>/</strong>
-                    <input type="number" id="rph-jumlah" value="24" min="0" oninput="autoSyncRefleksi()" style="text-align:center;" />
-                  </div>
-                </td>
-              </tr>
-
-              <!-- Baris 3: بيدڠ / تاجوق -->
-              <tr>
-                <td class="sub-header">بيدڠ / تاجوق</td>
-                <td colspan="5">
-                  <div class="picker-row no-print">
-                    <span class="picker-label">Bidang</span>
-                    <select id="dd-bidang" class="jawi" onchange="pilihBidang(this.value)"></select>
-                    <button type="button" class="btn btn-gold btn-icon" title="Tambah Pukal Bidang" onclick="bukaModalTambah('bidang')">+</button>
-                    <button type="button" class="btn btn-danger btn-icon" title="Padam Bidang" onclick="padamPilihanSemasa('bidang', 'dd-bidang')">🗑️</button>
-                  </div>
-                  <div class="picker-row no-print">
-                    <span class="picker-label">Unit</span>
-                    <select id="dd-unit" class="jawi" onchange="pilihUnit(this.value)"></select>
-                    <button type="button" class="btn btn-gold btn-icon" title="Tambah Pukal Unit" onclick="bukaModalTambah('unit')">+</button>
-                    <button type="button" class="btn btn-danger btn-icon" title="Padam Unit" onclick="padamPilihanSemasa('unit', 'dd-unit')">🗑️</button>
-                  </div>
-                  <div class="picker-row no-print">
-                    <span class="picker-label">Tajuk</span>
-                    <select id="dd-tajuk" class="jawi" onchange="pilihTajuk(this.value)"></select>
-                    <button type="button" class="btn btn-gold btn-icon" title="Tambah Pukal Tajuk" onclick="bukaModalTambah('tajuk')">+</button>
-                    <button type="button" class="btn btn-danger btn-icon" title="Padam Tajuk" onclick="padamPilihanSemasa('tajuk', 'dd-tajuk')">🗑️</button>
-                  </div>
-                  <div class="bidang-inputs">
-                    <input type="text" id="rph-bidang" class="jawi" placeholder="بيدڠ" onfocus="setAktif(this)" />
-                    <input type="text" id="rph-unit" class="jawi" placeholder="اونيت" onfocus="setAktif(this)" />
-                    <input type="text" id="rph-tajuk" class="jawi" placeholder="تاجوق ڤمبلاجرن" onfocus="setAktif(this)" />
-                  </div>
-                </td>
-              </tr>
-
-              <!-- Baris 4: ستندرد كاندوڠن -->
-              <tr>
-                <td class="sub-header">ستندرد كاندوڠن</td>
-                <td colspan="5">
-                  <div class="picker-row no-print">
-                    <span class="picker-label">Pilih SK</span>
-                    <select id="dd-sk" class="jawi" onchange="tambahKeTextarea('rph-sk', this.value, 'dd-sk')"></select>
-                    <button type="button" class="btn btn-gold btn-icon" title="Tambah Pukal SK" onclick="bukaModalTambah('sk')">+</button>
-                    <button type="button" class="btn btn-danger btn-icon" title="Padam SK" onclick="padamPilihanSemasa('sk', 'dd-sk')">🗑️</button>
-                  </div>
-                  <textarea id="rph-sk" rows="2" class="jawi" placeholder="1.26 منيلاي حكوم تجويد..." onfocus="setAktif(this)"></textarea>
-                </td>
-              </tr>
-
-              <!-- Baris 5: ستندرد فمبلاجرن / أوبجيكتيف فمبلاجرن -->
-              <tr>
-                <td class="sub-header">
-                  ستندرد فمبلاجرن /<br />أوبجيكتيف فمبلاجرن<br />
-                  <span style="font-weight:400; font-size:0.86rem;">(موريد بوليه:)</span>
-                </td>
-                <td colspan="5">
-                  <div class="picker-row no-print">
-                    <span class="picker-label">Pilih SP</span>
-                    <select id="dd-sp" class="jawi" onchange="tambahKeTextarea('rph-sp', this.value, 'dd-sp')"></select>
-                    <button type="button" class="btn btn-gold btn-icon" title="Tambah Pukal SP" onclick="bukaModalTambah('sp')">+</button>
-                    <button type="button" class="btn btn-danger btn-icon" title="Padam SP" onclick="padamPilihanSemasa('sp', 'dd-sp')">🗑️</button>
-                  </div>
-                  <textarea id="rph-sp" rows="3" class="jawi" placeholder="موريد بوليه..." onfocus="setAktif(this)"></textarea>
-                </td>
-              </tr>
-
-              <!-- Baris 6: اكتيؤتي (5 PERINGKAT TETAP GLOBAL) -->
-              <tr>
-                <td class="sub-header">اكتيؤتي</td>
-                <td colspan="5" style="padding:0;">
-                  <table class="akt-subtable">
-                    <tbody>
-                      <!-- 5 minit Permulaan -->
-                      <tr>
-                        <td class="akt-stage-label">5 مينيت<br /><span style="font-size:0.85rem; font-weight:400;">(ڤرمولاءن)</span></td>
-                        <td>
-                          <div class="picker-row no-print">
-                            <span class="picker-label">Permulaan</span>
-                            <select id="dd-akt1" class="jawi" onchange="tambahKeTextarea('rph-akt1', this.value, 'dd-akt1')"></select>
-                            <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('akt1')">+</button>
-                            <button type="button" class="btn btn-danger btn-icon" onclick="padamPilihanSemasa('akt1', 'dd-akt1')">🗑️</button>
-                          </div>
-                          <textarea id="rph-akt1" rows="2" class="jawi" onfocus="setAktif(this)"></textarea>
-                        </td>
-                      </tr>
-
-                      <!-- 5 minit Set Induksi (KOTAK BERASINGAN) -->
-                      <tr>
-                        <td class="akt-stage-label">5 مينيت<br /><span style="font-size:0.85rem; font-weight:400;">(سيت ايندوکسي)</span></td>
-                        <td>
-                          <div class="picker-row no-print">
-                            <span class="picker-label">Set Induksi</span>
-                            <select id="dd-akt2" class="jawi" onchange="tambahKadAktiviti('akt2', this.value, 'dd-akt2')"></select>
-                            <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('akt2')">+</button>
-                            <button type="button" class="btn btn-danger btn-icon" onclick="padamPilihanSemasa('akt2', 'dd-akt2')">🗑️</button>
-                          </div>
-                          <div class="picker-row no-print">
-                            <span class="picker-label">Tambah Cepat</span>
-                            <input type="text" id="input-cepat-akt2" class="jawi" placeholder="توليس سيت ايندوکسي بهارو..." onfocus="setAktif(this)" />
-                            <button type="button" class="btn btn-primary btn-icon" onclick="tambahKadCepat('akt2', 'input-cepat-akt2')">+</button>
-                          </div>
-                          <div id="senarai-kad-akt2" class="akt-cards-list"></div>
-                        </td>
-                      </tr>
-
-                      <!-- 15 minit -->
-                      <tr>
-                        <td class="akt-stage-label">15 مينيت</td>
-                        <td>
-                          <div class="picker-row no-print">
-                            <span class="picker-label">15 Minit</span>
-                            <select id="dd-akt3" class="jawi" onchange="tambahKeTextarea('rph-akt3', this.value, 'dd-akt3')"></select>
-                            <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('akt3')">+</button>
-                            <button type="button" class="btn btn-danger btn-icon" onclick="padamPilihanSemasa('akt3', 'dd-akt3')">🗑️</button>
-                          </div>
-                          <textarea id="rph-akt3" rows="3" class="jawi" onfocus="setAktif(this)"></textarea>
-                        </td>
-                      </tr>
-
-                      <!-- 25 minit Aktiviti (KOTAK BERASINGAN) -->
-                      <tr>
-                        <td class="akt-stage-label">25 مينيت<br /><span style="font-size:0.85rem; font-weight:400;">(اکتيؤيتي)</span></td>
-                        <td>
-                          <div class="picker-row no-print">
-                            <span class="picker-label">Aktiviti</span>
-                            <select id="dd-akt4" class="jawi" onchange="tambahKadAktiviti('akt4', this.value, 'dd-akt4')"></select>
-                            <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('akt4')">+</button>
-                            <button type="button" class="btn btn-danger btn-icon" onclick="padamPilihanSemasa('akt4', 'dd-akt4')">🗑️</button>
-                          </div>
-                          <div class="picker-row no-print">
-                            <span class="picker-label">Tambah Cepat</span>
-                            <input type="text" id="input-cepat-akt4" class="jawi" placeholder="توليس اکتيؤيتي بهارو..." onfocus="setAktif(this)" />
-                            <button type="button" class="btn btn-primary btn-icon" onclick="tambahKadCepat('akt4', 'input-cepat-akt4')">+</button>
-                          </div>
-                          <div id="senarai-kad-akt4" class="akt-cards-list"></div>
-                        </td>
-                      </tr>
-
-                      <!-- 10 minit Penutup -->
-                      <tr>
-                        <td class="akt-stage-label">10 مينيت<br /><span style="font-size:0.85rem; font-weight:400;">(ڤنوتوڤ)</span></td>
-                        <td>
-                          <div class="picker-row no-print">
-                            <span class="picker-label">Penutup</span>
-                            <select id="dd-akt5" class="jawi" onchange="tambahKeTextarea('rph-akt5', this.value, 'dd-akt5')"></select>
-                            <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('akt5')">+</button>
-                            <button type="button" class="btn btn-danger btn-icon" onclick="padamPilihanSemasa('akt5', 'dd-akt5')">🗑️</button>
-                          </div>
-                          <textarea id="rph-akt5" rows="2" class="jawi" onfocus="setAktif(this)"></textarea>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-
-              <!-- Baris 7: ريفليكسي (BIRU #1D5B9B) -->
-              <tr>
-                <td class="sub-header">ريفليكسي</td>
-                <td colspan="5" class="ref-blue-cell">
-                  <div class="ref-row">
-                    <span class="ref-fraction">
-                      <input type="number" id="rph-ref-ya" value="19" min="0" oninput="kiraBakiRefleksi()" />
-                      <strong>/</strong>
-                      <input type="number" id="rph-ref-jumlah-1" value="23" readonly class="ref-readonly" />
-                    </span>
-                    <span class="jawi ref-blue-text">اورڠ موريد داڤت مڠواساءي اوبجيکتيف ڤمبلاجرن</span>
-                  </div>
-                  <div class="ref-row" style="margin-bottom:0;">
-                    <span class="ref-fraction">
-                      <input type="number" id="rph-ref-tidak" value="4" min="0" readonly class="ref-readonly" />
-                      <strong>/</strong>
-                      <input type="number" id="rph-ref-jumlah-2" value="23" readonly class="ref-readonly" />
-                    </span>
-                    <span class="jawi ref-blue-text">اورڠ موريد تيدق داڤت مڠواساءي اوبجيکتيف ڤمبلاجرن</span>
-                  </div>
-                </td>
-              </tr>
-
-              <!-- Baris 8: چاتتن (BIRU #1D5B9B) & ڤلاجر يڠ تيدق حاضير -->
-              <tr>
-                <td class="sub-header ref-blue-text">چاتتن</td>
-                <td colspan="5" class="ref-blue-cell">
-                  <div class="picker-row no-print">
-                    <span class="picker-label" style="color:var(--ref-blue);">Catatan</span>
-                    <select id="dd-catatan" class="jawi catatan-blue-input" onchange="tambahKeTextarea('rph-catatan', this.value, 'dd-catatan')"></select>
-                    <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('catatan')">+</button>
-                    <button type="button" class="btn btn-danger btn-icon" onclick="padamPilihanSemasa('catatan', 'dd-catatan')">🗑️</button>
-                  </div>
-                  <textarea id="rph-catatan" rows="2" class="jawi catatan-blue-input" placeholder="موريد دمينتا اونتوق منچاري معلومت..." onfocus="setAktif(this)"></textarea>
-                </td>
-              </tr>
-              <tr>
-                <td class="sub-header">ڤلاجر يڠ تيدق حاضير</td>
-                <td colspan="5">
-                  <input type="text" id="rph-tidak-hadir" placeholder="Nama pelajar yang tidak hadir..." />
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: JADUAL WAKTU (GRID TIMETABLE) ==================== -->
-    <section id="panel-jadual" class="panel">
-      <div class="card">
-        <div class="card-title">
-          <span>Jadual Waktu Mengajar (Timetable Grid)</span>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <select id="jadual-pilih-minggu" onchange="renderTimetable()" style="width:auto; min-width:190px;"></select>
-            <button type="button" class="btn btn-primary" onclick="bukaModalTambahKelas()">+ Tambah Kelas (Blok 1 Jam / 2 Masa)</button>
-          </div>
-        </div>
-        <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">
-          Blok kelas <strong>2 masa / 1 jam</strong> (contoh: 7:00 – 8:00) dicantumkan secara visual. Klik <strong>+ Buat RPH</strong> untuk terus membuka borang dengan tarikh, hari, minggu, masa, dan kelas yang diisi automatik.
-        </p>
-        <div class="table-wrap">
-          <table class="timetable" id="timetable-grid"></table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: REKOD & MINGGUAN ==================== -->
-    <section id="panel-rekod" class="panel">
-      <div class="card">
-        <div class="card-title">
-          <span>Rekod RPH Tersimpan &amp; Muat Turun Mingguan</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <select id="tapis-minggu" onchange="paparSenaraiRPH()" style="width:auto; min-width:155px;">
-              <option value="semua">Semua Minggu</option>
-            </select>
-            <button type="button" class="btn btn-gold" onclick="muatTurunMingguanWord()">📄 Muat Turun Mingguan (Word)</button>
-            <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak / PDF</button>
-            <a class="btn btn-outline" href="https://drive.google.com" target="_blank" rel="noopener noreferrer">☁️ Buka Google Drive</a>
-          </div>
-        </div>
-        <div id="senarai-rekod-rph"></div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 4: TAKWIM MINGGU TERSUAI ==================== -->
-    <section id="panel-takwim" class="panel">
-      <div class="card">
-        <div class="card-title">
-          <span>Takwim Minggu Persekolahan Tersuai (KPM / Sekolah)</span>
-          <button type="button" class="btn btn-primary" onclick="tambahMingguTakwim()">+ Tambah Minggu Baharu</button>
-        </div>
-        <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">
-          Tetapkan atau ubah <strong>nombor minggu</strong> dan <strong>tarikh mula (Isnin)</strong> mengikut takwim sebenar sekolah anda. Lalai: <strong>Minggu 1 bermula 4 Januari 2027</strong>.
-        </p>
-        <div id="senarai-takwim"></div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 5: BANK DATA RPH ==================== -->
-    <section id="panel-bank" class="panel">
-      <div class="card">
-        <div class="card-title">
-          <span>Pengurusan Bank Data RPH (Tambah Pukal / Padam)</span>
-        </div>
-
-        <div class="control-bar">
-          <div class="control-group">
-            <label for="bank-tingkatan">1. Pilih Tingkatan (Tajuk / SK / SP)</label>
-            <select id="bank-tingkatan" onchange="paparSenaraiBank()">
-              <option value="1">Tingkatan 1</option>
-              <option value="2">Tingkatan 2</option>
-              <option value="3">Tingkatan 3</option>
-              <option value="4" selected>Tingkatan 4</option>
-              <option value="5">Tingkatan 5</option>
-            </select>
-          </div>
-          <div class="control-group">
-            <label for="bank-kategori">2. Pilih Kategori</label>
-            <select id="bank-kategori" onchange="paparSenaraiBank()">
-              <option value="bidang">Bidang (بيدڠ - Global)</option>
-              <option value="unit">Unit 1–50 (اونيت - Global)</option>
-              <option value="tajuk">Tajuk (تاجوق - Ikut Tingkatan)</option>
-              <option value="sk">Standard Kandungan / SK (Ikut Tingkatan)</option>
-              <option value="sp">Standard Pembelajaran / SP (Ikut Tingkatan)</option>
-              <option value="akt1">Aktiviti 5 Minit Permulaan (Global)</option>
-              <option value="akt2">Aktiviti 5 Minit Set Induksi (Global)</option>
-              <option value="akt3">Aktiviti 15 Minit (Global)</option>
-              <option value="akt4">Aktiviti 25 Minit (Global)</option>
-              <option value="akt5">Aktiviti 10 Minit Penutup (Global)</option>
-              <option value="catatan">Catatan / چاتتن (Global)</option>
-            </select>
-          </div>
-        </div>
-
-        <label for="bank-input-pukal" style="font-size:0.84rem; font-weight:700; color:var(--maroon-dark); display:block; margin-bottom:6px;">
-          Tampal (Copy &amp; Paste) secara pukal — 1 baris = 1 pilihan dropdown baharu:
-        </label>
-        <textarea id="bank-input-pukal" rows="4" class="jawi" placeholder="توليس اتاو تمڤل دسيني... ساتو باريس اونتوق ساتو ڤيليهن"></textarea>
-
-        <div style="display:flex; gap:8px; margin:12px 0 18px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" onclick="tambahBankPukal()">+ Tambah Semua Baris</button>
-          <button type="button" class="btn btn-danger" onclick="sahkanPadamSemuaBank()">🗑️ Padam Semua Dalam Kategori Ini</button>
-        </div>
-
-        <h4 style="margin:0 0 10px; color:var(--maroon-dark);">
-          Senarai Item Sedia Ada (<span id="bank-jumlah">0</span> item) &mdash; <span id="bank-label-info" style="font-weight:500; color:var(--text-muted);"></span>
-        </h4>
-        <div id="bank-senarai-item"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ==================== MODAL PRATONTON RPH ==================== -->
-  <div class="modal-backdrop" id="modal-pratonton">
-    <div class="modal-box modal-lg">
-      <div class="modal-header">
-        <span>👁️ Pratonton Rasmi RPH (جاوي)</span>
-        <button type="button" class="btn btn-gold btn-icon" style="min-width:30px; height:30px; padding:2px;" onclick="tutupModal('modal-pratonton')">×</button>
-      </div>
-      <div class="modal-body" id="pratonton-kandungan"></div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" id="btn-pratonton-edit">✏️ Edit Semula</button>
-        <button type="button" class="btn btn-gold" id="btn-pratonton-word">📄 Muat Turun Word</button>
-        <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak / PDF</button>
-        <button type="button" class="btn btn-outline" onclick="tutupModal('modal-pratonton')">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL TAMBAH KELAS JADUAL ==================== -->
-  <div class="modal-backdrop" id="modal-kelas">
-    <div class="modal-box" style="max-width:460px;">
-      <div class="modal-header">
-        <span>+ Tambah Kelas ke Jadual Waktu</span>
-        <button type="button" class="btn btn-gold btn-icon" style="min-width:28px; height:28px; padding:2px;" onclick="tutupModal('modal-kelas')">×</button>
-      </div>
-      <div class="modal-body">
-        <div style="display:grid; gap:10px;">
-          <div>
-            <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px;">Hari</label>
-            <select id="mk-hari">
-              <option value="0">Isnin (اثنين)</option>
-              <option value="1">Selasa (ثلاث)</option>
-              <option value="2">Rabu (اربعاء)</option>
-              <option value="3">Khamis (خميس)</option>
-              <option value="4">Jumaat (جمعة)</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px;">Tingkatan</label>
-            <select id="mk-tingkatan">
-              <option value="1">Tingkatan 1</option>
-              <option value="2" selected>Tingkatan 2</option>
-              <option value="3">Tingkatan 3</option>
-              <option value="4">Tingkatan 4</option>
-              <option value="5">Tingkatan 5</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px;">Nama Kelas &amp; Subjek</label>
-            <input type="text" id="mk-kelas" value="2CD" placeholder="Contoh: 2CD / 4E PAI" />
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <div>
-              <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px;">Masa Mula</label>
-              <select id="mk-mula"></select>
+          </td>
+        </tr>
+        <tr>
+          <td class="sub-header">تيغكتن</td>
+          <td><input type="text" id="rph-kelas" class="jawi" value="4E" /></td>
+          <td class="sub-header">ماس</td>
+          <td><input type="text" id="rph-masa" value="7:00 – 8:00" /></td>
+          <td class="sub-header">جملة فلاجر</td>
+          <td>
+            <div style="display:flex; align-items:center; gap:4px; direction:ltr;">
+              <input type="number" id="rph-hadir" value="23" min="0" oninput="autoSyncRefleksi()" style="text-align:center;" />
+              <span>/</span>
+              <input type="number" id="rph-jumlah" value="24" min="0" oninput="autoSyncRefleksi()" style="text-align:center;" />
             </div>
-            <div>
-              <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px;">Masa Tamat</label>
-              <select id="mk-tamat"></select>
+          </td>
+        </tr>
+        <tr>
+          <td class="sub-header">بيدڠ / تاجوق</td>
+          <td colspan="5">
+            <div class="picker-row no-print">
+              <select id="dd-bidang" class="jawi" onchange="if(this.value) document.getElementById('rph-bidang').value=this.value"></select>
+              <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('bidang')">+</button>
+              <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('bidang','dd-bidang')">🗑️</button>
             </div>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" onclick="tutupModal('modal-kelas')">Batal</button>
-        <button type="button" class="btn btn-primary" onclick="simpanKelasJadual()">+ Simpan Kelas</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL TAMBAH PUKAL ==================== -->
-  <div class="modal-backdrop" id="modal-tambah">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span id="modal-tambah-tajuk">Tambah Item Pukal</span>
-        <button type="button" class="btn btn-gold btn-icon" style="min-width:28px; height:28px; padding:2px;" onclick="tutupModal('modal-tambah')">×</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">
-          Tampal banyak baris sekaligus (1 baris = 1 pilihan dropdown baharu).
-        </p>
-        <textarea id="modal-tambah-teks" rows="5" class="jawi" placeholder="تمڤل دسيني..."></textarea>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" onclick="tutupModal('modal-tambah')">Batal</button>
-        <button type="button" class="btn btn-primary" onclick="simpanModalTambah()">+ Simpan Semua</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL PENGESAHAN PADAM ==================== -->
-  <div class="modal-backdrop" id="modal-sah">
-    <div class="modal-box" style="max-width:420px;">
-      <div class="modal-header">Pengesahan Padam</div>
-      <div class="modal-body">
-        <p id="modal-sah-mesej" style="margin:0; font-size:0.9rem;">Adakah anda pasti mahu memadam item ini?</p>
-  <!-- ==================== MODAL ID PERIBADI & PANDUAN APP ==================== -->
-  <div class="modal-backdrop" id="modal-id-peribadi">
-    <div class="modal-box" style="max-width:480px;">
-      <div class="modal-header">
-        <span>🔑 ID Akses Peribadi &amp; Pelbagai Gajet</span>
-        <button type="button" class="btn btn-gold btn-icon" style="min-width:28px; height:28px; padding:2px;" onclick="tutupModal('modal-id-peribadi')">×</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">
-          Semua <strong>RPH, Jadual Waktu, Takwim, Logo &amp; Bank Data</strong> disimpan secara <strong>peribadi</strong> di bawah akaun anda sahaja. Guru lain yang membuka laman ini <strong>tidak boleh melihat atau mengubah</strong> data anda.
-        </p>
-        <label style="font-size:0.8rem; font-weight:700; color:var(--maroon-dark); display:block; margin-bottom:4px;">ID Pengguna Unik Anda:</label>
-        <div style="display:flex; gap:6px; margin-bottom:12px;">
-          <input type="text" id="papar-uid-penuh" readonly style="font-family:monospace; font-size:0.78rem; background:#f8f5f0;" />
-          <button type="button" class="btn btn-gold" onclick="salinUidPeribadi()">Salin</button>
-        </div>
-        <div style="background:var(--cream); border:1px solid var(--border-gold); border-radius:10px; padding:10px; font-size:0.8rem; color:var(--text-dark);">
-          <strong>📲 Cara Jadikan App di Telefon / Laptop:</strong>
-          <ul style="margin:6px 0 0; padding-left:18px; line-height:1.6;">
-            <li><strong>Android (Chrome):</strong> Klik butang <em>Pasang App</em> atau menu ⋮ &rarr; <em>Add to Home screen / Install app</em>.</li>
-            <li><strong>iPhone (Safari):</strong> Tekan ikon Kongsi (□↑) &rarr; <em>Add to Home Screen</em>.</li>
-            <li><strong>Laptop (Chrome/Edge):</strong> Klik ikon pasang (⊕) di bar alamat pelayar.</li>
-          </ul>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-primary" onclick="tutupModal('modal-id-peribadi')">Faham</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <!-- ==================== JAVASCRIPT ==================== -->
-  <script>
-    const KUNCI_SENARAI_PROFIL = 'erph_senarai_profil_v1';
-    const KUNCI_PROFIL_AKTIF = 'erph_profil_aktif_v1';
-
-    function dapatkanSenaraiProfil() {
-      try {
-        const s = JSON.parse(localStorage.getItem(KUNCI_SENARAI_PROFIL));
-        if (Array.isArray(s) && s.length) return s;
-      } catch (e) {}
-      const lalai = [{ id: 'guru_1', nama: 'Guru Utama (Saya)' }];
-      localStorage.setItem(KUNCI_SENARAI_PROFIL, JSON.stringify(lalai));
-      return lalai;
-    }
-
-    function simpanSenaraiProfil(s) {
-      localStorage.setItem(KUNCI_SENARAI_PROFIL, JSON.stringify(s));
-    }
-
-    function dapatkanProfilAktifId() {
-      const senarai = dapatkanSenaraiProfil();
-      let aktif = localStorage.getItem(KUNCI_PROFIL_AKTIF);
-      if (!aktif || !senarai.some((p) => p.id === aktif)) {
-        aktif = senarai[0].id;
-        localStorage.setItem(KUNCI_PROFIL_AKTIF, aktif);
-      }
-      return aktif;
-    }
-
-    function kunciProfil(jenis) {
-      return `erph_u_${dapatkanProfilAktifId()}_${jenis}`;
-    }
-
-    function renderDropdownProfil() {
-      const senarai = dapatkanSenaraiProfil();
-      const aktif = dapatkanProfilAktifId();
-      const sel = document.getElementById('pilih-profil-guru');
-      if (!sel) return;
-      sel.innerHTML = senarai.map((p) => `<option value="${escapeHTML(p.id)}">${escapeHTML(p.nama)}</option>`).join('');
-      sel.value = aktif;
-    }
-
-    function tukarProfilGuru(id) {
-      localStorage.setItem(KUNCI_PROFIL_AKTIF, id);
-      muatSemulaSemuaDataProfil();
-      const p = dapatkanSenaraiProfil().find((x) => x.id === id);
-      paparToast(`Profil ditukar kepada: ${p ? p.nama : id}`);
-    }
-
-    function bukaModalProfilBaharu() {
-      document.getElementById('input-nama-profil').value = '';
-      document.getElementById('modal-profil').classList.add('show');
-    }
-
-    function simpanProfilBaharu() {
-      const nama = document.getElementById('input-nama-profil').value.trim();
-      if (!nama) return paparToast('Sila masukkan nama guru.');
-      const senarai = dapatkanSenaraiProfil();
-      const id = 'g_' + Date.now();
-      senarai.push({ id, nama });
-      simpanSenaraiProfil(senarai);
-      localStorage.setItem(KUNCI_PROFIL_AKTIF, id);
-      tutupModal('modal-profil');
-      renderDropdownProfil();
-      muatSemulaSemuaDataProfil();
-      paparToast(`Profil "${nama}" berjaya dicipta & diaktifkan!`);
-    }
-
-    function sahkanPadamProfil() {
-      const senarai = dapatkanSenaraiProfil();
-      if (senarai.length <= 1) {
-        return paparToast('Sekurang-kurangnya satu profil guru mesti dikekalkan.');
-      }
-      const aktifId = dapatkanProfilAktifId();
-      const profil = senarai.find((p) => p.id === aktifId);
-      bukaModalSah(`Padam profil "${profil ? profil.nama : aktifId}" beserta semua RPH, jadual, logo, takwim & bank data profil ini?`, () => {
-        ['rekod', 'jadual', 'bank', 'takwim', 'logo'].forEach((j) => {
-          localStorage.removeItem(`erph_u_${aktifId}_${j}`);
-        });
-        const baki = senarai.filter((p) => p.id !== aktifId);
-        simpanSenaraiProfil(baki);
-        localStorage.setItem(KUNCI_PROFIL_AKTIF, baki[0].id);
-        renderDropdownProfil();
-        muatSemulaSemuaDataProfil();
-        paparToast('Profil guru telah dipadam.');
-      });
-    }
-
-    function eksportBackupJSON() {
-      const aktifId = dapatkanProfilAktifId();
-      const profil = dapatkanSenaraiProfil().find((p) => p.id === aktifId);
-      const data = {
-        versi: 'erph_jawi_backup_v1',
-        namaProfil: profil ? profil.nama : aktifId,
-        tarikhBackup: new Date().toISOString(),
-        rekod: bacaRekod(),
-        jadual: bacaJadual(),
-        bank: bacaBank(),
-        takwim: bacaTakwim(),
-        logo: bacaLogo()
-      };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      const namaFail = `Backup_eRPH_${(profil ? profil.nama : 'Guru').replace(/[^a-zA-Z0-9_-]/g, '_')}.json`;
-      a.download = namaFail;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      paparToast(`Fail backup ${namaFail} berjaya dimuat turun!`);
-    }
-
-    function importBackupJSON(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (!data || typeof data !== 'object') throw new Error('Format tidak sah');
-          if (Array.isArray(data.rekod)) localStorage.setItem(kunciProfil('rekod'), JSON.stringify(data.rekod));
-          if (Array.isArray(data.jadual)) localStorage.setItem(kunciProfil('jadual'), JSON.stringify(data.jadual));
-          if (data.bank && data.bank.global) localStorage.setItem(kunciProfil('bank'), JSON.stringify(data.bank));
-          if (Array.isArray(data.takwim)) localStorage.setItem(kunciProfil('takwim'), JSON.stringify(data.takwim));
-          if (typeof data.logo === 'string') localStorage.setItem(kunciProfil('logo'), data.logo);
-          input.value = '';
-          muatSemulaSemuaDataProfil();
-          paparToast('Data berjaya dipulihkan (Restore) ke profil aktif!');
-        } catch (err) {
-          paparToast('Gagal membaca fail JSON. Pastikan ia adalah fail Backup e-RPH yang sah.');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function muatSemulaSemuaDataProfil() {
-      document.getElementById('edit-rph-id').value = '';
-      paparLogoUI();
-      kemaskiniDropdownTakwim();
-      pilihMingguPadaBorang();
-      tukarTingkatanAktif();
-      setAktivitiLalaiKeBorang();
-      autoSyncRefleksi();
-      renderTimetable();
-      paparSenaraiRPH();
-      renderTakwim();
-    }
-
-    const HARI_NAMA = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat'];
-    const HARI_JAWI = ['اثنين', 'ثلاث', 'اربعاء', 'خميس', 'جمعة'];
-    const SLOT_MASA = [
-      '7:00', '7:30', '8:00', '8:30', '9:00', '9:30', '10:00',
-      '10:20', '10:50', '11:20', '11:50', '12:20', '12:50', '1:20'
-    ];
-
-    const KATEGORI_GLOBAL = ['bidang', 'unit', 'akt1', 'akt2', 'akt3', 'akt4', 'akt5', 'catatan'];
-    const NAMA_KATEGORI = {
-      bidang: 'Bidang (Global)',
-      unit: 'Unit 1–50 (Global)',
-      tajuk: 'Tajuk',
-      sk: 'Standard Kandungan (SK)',
-      sp: 'Standard Pembelajaran / Objektif (SP)',
-      akt1: 'Aktiviti 5 Minit Permulaan (Global)',
-      akt2: 'Aktiviti 5 Minit Set Induksi (Global)',
-      akt3: 'Aktiviti 15 Minit (Global)',
-      akt4: 'Aktiviti 25 Minit (Global)',
-      akt5: 'Aktiviti 10 Minit Penutup (Global)',
-      catatan: 'Catatan (Global)'
-    };
-
-    const AKT_LALAI = {
-      akt1: 'ڤلاجر دان ڬورو ممباچ دعاء سبلوم ممولاکن کلس\nڬورو مڠوروسکن کلس سبلوم مولا کلس',
-      akt2: ['ڬورو ممبوات کوءيز ريڠکس مڠناءي حکوم تجويد'],
-      akt3: 'ڬورو مڽاتاکن اوبجيکتيف ڤمبلاجرن\nڬورو ممبوات ڤنرڠن مڠناءي تاجوق ڤربينچڠن\nڬورو ممبوک سيسي سوءال جواب',
-      akt4: ['موريد ممبنتوق کومڤولن - موريد ممبوات ڤرسدياءن ( لمبرن کرجا ) اونتوق اکتيۏيتي “3 STRAY, 1 STAY”'],
-      akt5: 'ڬورو ممبوک سيسي سوءال جواب\nڬورو دان موريد ممبوات روموسن ريڠکس'
-    };
-
-    let senaraiKad = {
-      akt2: [...AKT_LALAI.akt2],
-      akt4: [...AKT_LALAI.akt4]
-    };
-
-    let elemenAktif = null;
-    let kategoriModalSemasa = 'tajuk';
-    let callbackPadam = null;
-    let pemasaToast = null;
-
-    function escapeHTML(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function paparToast(mesej) {
-      const t = document.getElementById('toast');
-      t.textContent = mesej;
-      t.classList.add('show');
-      clearTimeout(pemasaToast);
-      pemasaToast = setTimeout(() => t.classList.remove('show'), 2800);
-    }
-
-    function setAktif(el) { elemenAktif = el; }
-
-    function sisipJawi(huruf) {
-      if (!elemenAktif) {
-        paparToast('Sila klik di dalam kotak teks dahulu.');
-        return;
-      }
-      const start = elemenAktif.selectionStart || 0;
-      const end = elemenAktif.selectionEnd || 0;
-      const val = elemenAktif.value || '';
-      elemenAktif.value = val.slice(0, start) + huruf + val.slice(end);
-      elemenAktif.focus();
-      elemenAktif.setSelectionRange(start + huruf.length, start + huruf.length);
-    }
-
-    function bukaTab(nama) {
-      document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach((b) => {
-        b.classList.toggle('active', b.getAttribute('data-tab') === nama);
-      });
-      const panel = document.getElementById('panel-' + nama);
-      if (panel) panel.classList.add('active');
-      if (nama === 'jadual') renderTimetable();
-      if (nama === 'rekod') paparSenaraiRPH();
-      if (nama === 'takwim') renderTakwim();
-      if (nama === 'bank') paparSenaraiBank();
-    }
-
-    function tutupModal(id) {
-      document.getElementById(id).classList.remove('show');
-    }
-
-    function bukaModalSah(mesej, cb) {
-      document.getElementById('modal-sah-mesej').textContent = mesej;
-      callbackPadam = cb;
-      document.getElementById('modal-sah').classList.add('show');
-    }
-
-    function laksanaPadamSah() {
-      if (typeof callbackPadam === 'function') callbackPadam();
-      callbackPadam = null;
-      tutupModal('modal-sah');
-    }
-
-    // ==================== LOGO SEKOLAH ====================
-    function bacaLogo() {
-      return localStorage.getItem(kunciProfil('logo')) || '';
-    }
-
-    function paparLogoUI() {
-      const logo = bacaLogo();
-      const mini = document.getElementById('logo-preview-mini');
-      const btnBuang = document.getElementById('btn-buang-logo');
-      const bannerLogo = document.getElementById('rph-banner-logo');
-      const headerWrap = document.getElementById('header-logo-wrap');
-
-      if (logo) {
-        mini.src = logo;
-        mini.style.display = 'inline-block';
-        btnBuang.style.display = 'inline-flex';
-        bannerLogo.src = logo;
-        bannerLogo.style.display = 'inline-block';
-        headerWrap.innerHTML = `<img src="${logo}" alt="Logo" />`;
-      } else {
-        mini.style.display = 'none';
-        btnBuang.style.display = 'none';
-        bannerLogo.style.display = 'none';
-        headerWrap.textContent = '🕌';
-      }
-    }
-
-    function muatNaikLogo(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          localStorage.setItem(kunciProfil('logo'), e.target.result);
-          paparLogoUI();
-          paparToast('Logo sekolah berjaya disimpan!');
-        } catch (err) {
-          paparToast('Saiz imej terlalu besar. Sila gunakan logo PNG/JPG lebih kecil.');
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function buangLogo() {
-      bukaModalSah('Buang logo sekolah daripada RPH?', () => {
-        localStorage.removeItem(kunciProfil('logo'));
-        document.getElementById('input-logo-file').value = '';
-        paparLogoUI();
-        paparToast('Logo sekolah telah dibuang.');
-      });
-    }
-
-    // ==================== KOTAK BERASINGAN (SET INDUKSI & 25 MINIT) ====================
-    function renderKadAktiviti(kunci) {
-      const bekas = document.getElementById('senarai-kad-' + kunci);
-      if (!bekas) return;
-      const senarai = senaraiKad[kunci] || [];
-      bekas.innerHTML = '';
-
-      if (!senarai.length) {
-        bekas.innerHTML = '<div style="font-size:0.82rem; color:var(--text-muted); padding:4px;">Tiada aktiviti ditambah. Pilih dari dropdown di atas.</div>';
-        return;
-      }
-
-      senarai.forEach((teks, idx) => {
-        const card = document.createElement('div');
-        card.className = 'akt-card';
-        card.innerHTML = `
-          <div class="akt-card-text">${escapeHTML(teks)}</div>
-          <button type="button" class="akt-card-remove no-print" title="Buang aktiviti ini" onclick="buangKadAktiviti('${kunci}', ${idx})">×</button>
-        `;
-        bekas.appendChild(card);
-      });
-    }
-
-    function tambahKadAktiviti(kunci, val, idSelect) {
-      if (!val) return;
-      if (!Array.isArray(senaraiKad[kunci])) senaraiKad[kunci] = [];
-      senaraiKad[kunci].push(val);
-      renderKadAktiviti(kunci);
-      if (idSelect) document.getElementById(idSelect).value = '';
-    }
-
-    function tambahKadCepat(kunci, idInput) {
-      const input = document.getElementById(idInput);
-      const val = (input.value || '').trim();
-      if (!val) return paparToast('Sila taip teks aktiviti dahulu.');
-      tambahKadAktiviti(kunci, val, null);
-      input.value = '';
-      paparToast('Kotak aktiviti baharu ditambah.');
-    }
-
-    function buangKadAktiviti(kunci, idx) {
-      if (!Array.isArray(senaraiKad[kunci])) return;
-      senaraiKad[kunci].splice(idx, 1);
-      renderKadAktiviti(kunci);
-    }
-
-    // ==================== BANK DATA ====================
-    function buatDataBankLalai() {
-      return {
-        global: {
-          bidang: [
-            'القرءان', 'حديث', 'عقيدة', 'فقه',
-            'سيرة دان تمدون إسلام', 'اخلاق إسلامية', 'جاوي دان خط'
-          ],
-          unit: Array.from({ length: 50 }, (_, i) => `اونيت ${i + 1}`),
-          akt1: [
-            'ڤلاجر دان ڬورو ممباچ دعاء سبلوم ممولاکن کلس',
-            'ڬورو مڠوروسکن کلس سبلوم مولا کلس'
-          ],
-          akt2: [
-            'ڬورو ممبوات کوءيز ريڠکس مڠناءي حکوم تجويد',
-            'ڬورو منونجوقکن ڬمبر / ۏيديو ريڠکس برکاءيتن تاجوق'
-          ],
-          akt3: [
-            'ڬورو مڽاتاکن اوبجيکتيف ڤمبلاجرن',
-            'ڬورو ممبوات ڤنرڠن مڠناءي تاجوق ڤربينچڠن',
-            'ڬورو ممبوک سيسي سوءال جواب'
-          ],
-          akt4: [
-            'موريد ممبنتوق کومڤولن - موريد ممبوات ڤرسدياءن ( لمبرن کرجا ) اونتوق اکتيۏيتي “3 STRAY, 1 STAY”',
-            'اکتيۏيتي ڤربينچڠن برکومڤولن دان ڤمبنتڠن “GALLERY WALK”'
-          ],
-          akt5: [
-            'ڬورو ممبوک سيسي سوءال جواب',
-            'ڬورو دان موريد ممبوات روموسن ريڠکس'
-          ],
-          catatan: [
-            'موريد دمينتا اونتوق منچاري معلومت مڠناءي حکوم تجويد',
-            'PdP برجاي دجالنکن مڠيکوت ڤرنچڠن',
-            'موريد دبري لاتيهن ڤڠوكوهن دالم بوکو اکتيۏيتي'
-          ]
-        },
-        '1': { tajuk: [], sk: [], sp: [] },
-        '2': { tajuk: [], sk: [], sp: [] },
-        '3': { tajuk: [], sk: [], sp: [] },
-        '4': {
-          tajuk: ['حكوم تجويد', 'حديث مڠناءي ڤرڤادوان', 'إسلام سباݢاي اݢام فطرة'],
-          sk: ['1.26 منيلاي حكوم تجويد يڠ دڤلاجري دان مڠعملكنڽ دالم باچاءن القرءان سچارا برادب دان استقامة.'],
-          sp: [
-            '1.28.1 منجلسكن مقصود دان چارا باچاءن حكوم تجويد برايكوت بسرتا چونتوه: حكوم مد، مد صله.',
-            '1.28 مننتوكن دان ممباچ اية القرءان يڠ مڠاندوڠي حكوم تجويد دأتس.'
-          ]
-        },
-        '5': { tajuk: [], sk: [], sp: [] }
-      };
-    }
-
-    function bacaBank() {
-      try {
-        const b = JSON.parse(localStorage.getItem(kunciProfil('bank')));
-        if (!b || !b.global) return buatDataBankLalai();
-        const lalai = buatDataBankLalai().global;
-        KATEGORI_GLOBAL.forEach((k) => {
-          if (!Array.isArray(b.global[k])) b.global[k] = lalai[k];
-        });
-        return b;
-      } catch (e) {
-        return buatDataBankLalai();
-      }
-    }
-
-    function simpanBank(b) {
-      localStorage.setItem(kunciProfil('bank'), JSON.stringify(b));
-    }
-
-    function isiDropdown(idSelect, senarai, labelLalai) {
-      const sel = document.getElementById(idSelect);
-      if (!sel) return;
-      sel.innerHTML = '';
-      const opt0 = document.createElement('option');
-      opt0.value = '';
-      opt0.textContent = labelLalai;
-      sel.appendChild(opt0);
-
-      (senarai || []).forEach((item) => {
-        const opt = document.createElement('option');
-        opt.value = item;
-        opt.textContent = item.length > 75 ? item.slice(0, 75) + '…' : item;
-        sel.appendChild(opt);
-      });
-    }
-
-    function tukarTingkatanAktif() {
-      const tk = document.getElementById('pilih-tingkatan-level').value;
-      const bank = bacaBank();
-      const dataTk = bank[tk] || { tajuk: [], sk: [], sp: [] };
-
-      isiDropdown('dd-bidang', bank.global.bidang, '-- ڤيليه بيدڠ --');
-      isiDropdown('dd-unit', bank.global.unit, '-- ڤيليه اونيت --');
-      isiDropdown('dd-tajuk', dataTk.tajuk || [], `-- ڤيليه تاجوق (Tingkatan ${tk}) --`);
-      isiDropdown('dd-sk', dataTk.sk || [], `-- ڤيليه SK (Tingkatan ${tk}) --`);
-      isiDropdown('dd-sp', dataTk.sp || [], `-- ڤيليه SP / أوبجيكتيف (Tingkatan ${tk}) --`);
-      isiDropdown('dd-akt1', bank.global.akt1, '-- ڤيليه ڤرمولاءن (5 مينيت) --');
-      isiDropdown('dd-akt2', bank.global.akt2, '-- ڤيليه سيت ايندوکسي (5 مينيت) --');
-      isiDropdown('dd-akt3', bank.global.akt3, '-- ڤيليه 15 مينيت --');
-      isiDropdown('dd-akt4', bank.global.akt4, '-- ڤيليه اکتيؤيتي (25 مينيت) --');
-      isiDropdown('dd-akt5', bank.global.akt5, '-- ڤيليه ڤنوتوڤ (10 مينيت) --');
-      isiDropdown('dd-catatan', bank.global.catatan, '-- ڤيليه چاتتن --');
-
-      const bankTk = document.getElementById('bank-tingkatan');
-      if (bankTk) bankTk.value = tk;
-      paparSenaraiBank();
-    }
-
-    function pilihBidang(val) { if (val) document.getElementById('rph-bidang').value = val; }
-    function pilihUnit(val) { if (val) document.getElementById('rph-unit').value = val; }
-    function pilihTajuk(val) { if (val) document.getElementById('rph-tajuk').value = val; }
-
-    function tambahKeTextarea(idTa, val, idSelect) {
-      if (!val) return;
-      const ta = document.getElementById(idTa);
-      ta.value = ta.value.trim() ? ta.value.trim() + '\n' + val : val;
-      document.getElementById(idSelect).value = '';
-    }
-
-    function bukaModalTambah(kategori) {
-      kategoriModalSemasa = kategori;
-      const tk = document.getElementById('pilih-tingkatan-level').value;
-      const skop = KATEGORI_GLOBAL.includes(kategori) ? 'Global' : `Tingkatan ${tk}`;
-      document.getElementById('modal-tambah-tajuk').textContent = `Tambah Pukal: ${NAMA_KATEGORI[kategori]} (${skop})`;
-      document.getElementById('modal-tambah-teks').value = '';
-      document.getElementById('modal-tambah').classList.add('show');
-    }
-
-    function simpanModalTambah() {
-      const baris = document.getElementById('modal-tambah-teks').value
-        .split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-      if (!baris.length) return paparToast('Sila masukkan sekurang-kurangnya satu baris.');
-
-      const bank = bacaBank();
-      const tk = document.getElementById('pilih-tingkatan-level').value;
-      if (KATEGORI_GLOBAL.includes(kategoriModalSemasa)) {
-        bank.global[kategoriModalSemasa] = [...(bank.global[kategoriModalSemasa] || []), ...baris];
-      } else {
-        if (!bank[tk]) bank[tk] = { tajuk: [], sk: [], sp: [] };
-        bank[tk][kategoriModalSemasa] = [...(bank[tk][kategoriModalSemasa] || []), ...baris];
-      }
-      simpanBank(bank);
-      tukarTingkatanAktif();
-      tutupModal('modal-tambah');
-      paparToast(`${baris.length} item berjaya ditambah!`);
-    }
-
-    function padamPilihanSemasa(kategori, idSelect) {
-      const val = document.getElementById(idSelect).value;
-      if (!val) return paparToast('Sila pilih satu item dalam dropdown dahulu.');
-      const tk = document.getElementById('pilih-tingkatan-level').value;
-      const skop = KATEGORI_GLOBAL.includes(kategori) ? 'Global' : `Tingkatan ${tk}`;
-      bukaModalSah(`Padam "${val}" daripada ${NAMA_KATEGORI[kategori]} (${skop})?`, () => {
-        const bank = bacaBank();
-        if (KATEGORI_GLOBAL.includes(kategori)) {
-          bank.global[kategori] = (bank.global[kategori] || []).filter((i) => i !== val);
-        } else if (bank[tk]) {
-          bank[tk][kategori] = (bank[tk][kategori] || []).filter((i) => i !== val);
-        }
-        simpanBank(bank);
-        tukarTingkatanAktif();
-        paparToast('Item berjaya dipadam.');
-      });
-    }
-
-    function paparSenaraiBank() {
-      const tk = document.getElementById('bank-tingkatan').value;
-      const kat = document.getElementById('bank-kategori').value;
-      const isGlobal = KATEGORI_GLOBAL.includes(kat);
-      const bank = bacaBank();
-      const senarai = isGlobal ? (bank.global[kat] || []) : ((bank[tk] && bank[tk][kat]) || []);
-
-      document.getElementById('bank-jumlah').textContent = senarai.length;
-      document.getElementById('bank-label-info').textContent = `${isGlobal ? 'Global' : 'Tingkatan ' + tk} • ${NAMA_KATEGORI[kat]}`;
-
-      const bekas = document.getElementById('bank-senarai-item');
-      if (!senarai.length) {
-        bekas.innerHTML = '<div class="empty-state">Belum ada item dalam kategori ini.</div>';
-        return;
-      }
-      bekas.innerHTML = senarai.map((item, idx) => `
-        <div class="list-item">
-          <span class="jawi" style="flex:1;">${escapeHTML(item)}</span>
-          <button type="button" class="btn btn-danger btn-icon" onclick="padamSatuBank(${idx})">🗑️</button>
-        </div>
-      `).join('');
-    }
-
-    function tambahBankPukal() {
-      const tk = document.getElementById('bank-tingkatan').value;
-      const kat = document.getElementById('bank-kategori').value;
-      const baris = document.getElementById('bank-input-pukal').value
-        .split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-      if (!baris.length) return paparToast('Sila tampal teks dahulu.');
-
-      const bank = bacaBank();
-      if (KATEGORI_GLOBAL.includes(kat)) bank.global[kat] = [...(bank.global[kat] || []), ...baris];
-      else {
-        if (!bank[tk]) bank[tk] = { tajuk: [], sk: [], sp: [] };
-        bank[tk][kat] = [...(bank[tk][kat] || []), ...baris];
-      }
-      simpanBank(bank);
-      document.getElementById('bank-input-pukal').value = '';
-      tukarTingkatanAktif();
-      paparToast(`${baris.length} item berjaya ditambah.`);
-    }
-
-    function padamSatuBank(idx) {
-      const tk = document.getElementById('bank-tingkatan').value;
-      const kat = document.getElementById('bank-kategori').value;
-      const bank = bacaBank();
-      if (KATEGORI_GLOBAL.includes(kat)) bank.global[kat].splice(idx, 1);
-      else if (bank[tk] && bank[tk][kat]) bank[tk][kat].splice(idx, 1);
-      simpanBank(bank);
-      tukarTingkatanAktif();
-      paparToast('Item dipadam.');
-    }
-
-    function sahkanPadamSemuaBank() {
-      const tk = document.getElementById('bank-tingkatan').value;
-      const kat = document.getElementById('bank-kategori').value;
-      const skop = KATEGORI_GLOBAL.includes(kat) ? 'Global' : `Tingkatan ${tk}`;
-      bukaModalSah(`Padam SEMUA item dalam ${NAMA_KATEGORI[kat]} (${skop})?`, () => {
-        const bank = bacaBank();
-        if (KATEGORI_GLOBAL.includes(kat)) bank.global[kat] = [];
-        else if (bank[tk]) bank[tk][kat] = [];
-        simpanBank(bank);
-        tukarTingkatanAktif();
-        paparToast('Semua item dipadam.');
-      });
-    }
-
-    // ==================== AUTO-SYNC REFLEKSI ====================
-    function autoSyncRefleksi() {
-      const hadir = Math.max(0, parseInt(document.getElementById('rph-hadir').value || '0', 10));
-      document.getElementById('rph-ref-jumlah-1').value = hadir;
-      document.getElementById('rph-ref-jumlah-2').value = hadir;
-      kiraBakiRefleksi();
-    }
-
-    function kiraBakiRefleksi() {
-      const hadir = Math.max(0, parseInt(document.getElementById('rph-hadir').value || '0', 10));
-      let ya = Math.max(0, parseInt(document.getElementById('rph-ref-ya').value || '0', 10));
-      if (ya > hadir) {
-        ya = hadir;
-        document.getElementById('rph-ref-ya').value = hadir;
-      }
-      document.getElementById('rph-ref-tidak').value = Math.max(0, hadir - ya);
-    }
-
-    // ==================== TAKWIM MINGGU TERSUAI ====================
-    function takwimLalai() {
-      return [
-        { minggu: 1, mula: '2027-01-04' },
-        { minggu: 2, mula: '2027-01-11' },
-        { minggu: 3, mula: '2027-01-18' },
-        { minggu: 4, mula: '2027-01-25' }
-      ];
-    }
-
-    function bacaTakwim() {
-      try {
-        const t = JSON.parse(localStorage.getItem(kunciProfil('takwim')));
-        return Array.isArray(t) && t.length ? t : takwimLalai();
-      } catch (e) {
-        return takwimLalai();
-      }
-    }
-
-    function simpanTakwim(t) {
-      localStorage.setItem(kunciProfil('takwim'), JSON.stringify(t));
-      kemaskiniDropdownTakwim();
-    }
-
-    function kemaskiniDropdownTakwim() {
-      const t = bacaTakwim();
-      const opts = t.map((x) => `<option value="${x.minggu}">Minggu ${x.minggu} (Mula: ${x.mula})</option>`).join('');
-      const ddRph = document.getElementById('rph-pilih-minggu-takwim');
-      const ddJad = document.getElementById('jadual-pilih-minggu');
-      const prevRph = ddRph.value;
-      const prevJad = ddJad.value;
-      ddRph.innerHTML = opts;
-      ddJad.innerHTML = opts;
-      if (prevRph && t.some((x) => String(x.minggu) === String(prevRph))) ddRph.value = prevRph;
-      if (prevJad && t.some((x) => String(x.minggu) === String(prevJad))) ddJad.value = prevJad;
-    }
-
-    function pilihMingguPadaBorang() {
-      const m = document.getElementById('rph-pilih-minggu-takwim').value;
-      const x = bacaTakwim().find((i) => String(i.minggu) === String(m));
-      if (!x) return;
-      document.getElementById('rph-minggu').value = x.minggu;
-      const d = new Date(x.mula + 'T00:00:00');
-      const hariIdx = Math.max(0, HARI_JAWI.indexOf(document.getElementById('rph-hari').value));
-      d.setDate(d.getDate() + hariIdx);
-      document.getElementById('rph-tarikh').value = `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
-    }
-
-    function renderTakwim() {
-      const t = bacaTakwim();
-      document.getElementById('senarai-takwim').innerHTML = t.map((x, i) => `
-        <div class="list-item" style="border-right-color: var(--gold);">
-          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-            <strong>Minggu</strong>
-            <input type="number" min="1" value="${x.minggu}" style="width:78px;" onchange="ubahTakwim(${i}, 'minggu', this.value)" />
-            <strong>Tarikh Mula (Isnin)</strong>
-            <input type="date" value="${x.mula}" style="width:auto;" onchange="ubahTakwim(${i}, 'mula', this.value)" />
-          </div>
-          <button type="button" class="btn btn-danger btn-icon" title="Padam Minggu" onclick="padamTakwim(${i})">🗑️</button>
-        </div>
-      `).join('');
-    }
-
-    function ubahTakwim(i, kunci, nilai) {
-      const t = bacaTakwim();
-      t[i][kunci] = kunci === 'minggu' ? Number(nilai) : nilai;
-      simpanTakwim(t);
-      paparToast('Takwim dikemaskini!');
-    }
-
-    function tambahMingguTakwim() {
-      const t = bacaTakwim();
-      const akhir = t[t.length - 1];
-      const d = akhir ? new Date(akhir.mula + 'T00:00:00') : new Date('2027-01-04T00:00:00');
-      d.setDate(d.getDate() + 7);
-      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      t.push({ minggu: akhir ? Number(akhir.minggu) + 1 : 1, mula: iso });
-      simpanTakwim(t);
-      renderTakwim();
-      paparToast('Minggu baharu ditambah ke takwim!');
-    }
-
-    function padamTakwim(i) {
-      const t = bacaTakwim();
-      if (t.length <= 1) return paparToast('Sekurang-kurangnya satu minggu perlu dikekalkan.');
-      bukaModalSah(`Padam Minggu ${t[i].minggu} daripada takwim?`, () => {
-        t.splice(i, 1);
-        simpanTakwim(t);
-        renderTakwim();
-        paparToast('Minggu dipadam daripada takwim.');
-      });
-    }
-
-    // ==================== JADUAL WAKTU (GRID TIMETABLE BERCANTUM) ====================
-    function bacaJadual() {
-      try {
-        const j = JSON.parse(localStorage.getItem(kunciProfil('jadual')));
-        if (Array.isArray(j)) return j;
-      } catch (e) {}
-      return [
-        { id: 'j1', hari: 0, tingkatan: '2', kelas: '2CD', mula: 0, tamat: 2 },
-        { id: 'j2', hari: 1, tingkatan: '4', kelas: '4E', mula: 0, tamat: 2 }
-      ];
-    }
-
-    function simpanJadual(j) {
-      localStorage.setItem(kunciProfil('jadual'), JSON.stringify(j));
-    }
-
-    function bukaModalTambahKelas() {
-      document.getElementById('mk-mula').innerHTML = SLOT_MASA.slice(0, -1).map((m, i) => `<option value="${i}">${m}</option>`).join('');
-      document.getElementById('mk-tamat').innerHTML = SLOT_MASA.slice(1).map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
-      document.getElementById('mk-mula').value = '0';
-      document.getElementById('mk-tamat').value = '2';
-      document.getElementById('modal-kelas').classList.add('show');
-    }
-
-    function simpanKelasJadual() {
-      const hari = Number(document.getElementById('mk-hari').value);
-      const tingkatan = document.getElementById('mk-tingkatan').value;
-      const kelas = document.getElementById('mk-kelas').value.trim();
-      const mula = Number(document.getElementById('mk-mula').value);
-      const tamat = Number(document.getElementById('mk-tamat').value);
-
-      if (!kelas || tamat <= mula) return paparToast('Sila isi nama kelas dan julat masa yang sah.');
-
-      const j = bacaJadual();
-      j.push({ id: 'j_' + Date.now(), hari, tingkatan, kelas, mula, tamat });
-      simpanJadual(j);
-      tutupModal('modal-kelas');
-      renderTimetable();
-      paparToast(`Kelas ${kelas} berjaya ditambah ke jadual!`);
-    }
-
-    function padamKelasJadual(id) {
-      bukaModalSah('Buang kelas ini daripada jadual waktu?', () => {
-        simpanJadual(bacaJadual().filter((x) => x.id !== id));
-        renderTimetable();
-        paparToast('Kelas dibuang daripada jadual.');
-      });
-    }
-
-    function renderTimetable() {
-      const j = bacaJadual();
-      const rekod = bacaRekod();
-      const mAktif = document.getElementById('jadual-pilih-minggu').value || '1';
-      const itemTakwim = bacaTakwim().find((x) => String(x.minggu) === String(mAktif));
-      const tbl = document.getElementById('timetable-grid');
-
-      const headerHari = HARI_NAMA.map((h, i) => {
-        let tarikhLabel = '';
-        if (itemTakwim) {
-          const d = new Date(itemTakwim.mula + 'T00:00:00');
-          d.setDate(d.getDate() + i);
-          tarikhLabel = `<br><span style="font-weight:400; font-size:0.75rem;">${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}</span>`;
-        }
-        return `<th>${h} (${HARI_JAWI[i]})${tarikhLabel}</th>`;
-      }).join('');
-
-      let html = `<thead><tr><th class="tt-time-col" style="background:var(--maroon-dark); color:var(--gold-light);">Masa</th>${headerHari}</tr></thead><tbody>`;
-      const skip = {};
-
-      for (let r = 0; r < SLOT_MASA.length - 1; r++) {
-        if (SLOT_MASA[r] === '10:00') {
-          html += `<tr class="rehat-row"><td class="tt-time-col">10:00 – 10:20</td><td colspan="5">REHAT</td></tr>`;
-          continue;
-        }
-        html += `<tr><td class="tt-time-col">${SLOT_MASA[r]} – ${SLOT_MASA[r + 1]}</td>`;
-        for (let h = 0; h < 5; h++) {
-          if (skip[`${h}-${r}`]) continue;
-          const blok = j.find((x) => x.hari === h && x.mula === r);
-          if (blok) {
-            const span = Math.max(1, blok.tamat - blok.mula);
-            for (let k = 1; k < span; k++) skip[`${h}-${r + k}`] = true;
-
-            const rphPadan = rekod.find((rc) =>
-              String(rc.minggu) === String(mAktif) &&
-              rc.hari === HARI_JAWI[h] &&
-              String(rc.kelas || '').trim().toLowerCase() === String(blok.kelas || '').trim().toLowerCase()
-            );
-            const sudah = Boolean(rphPadan);
-            const masaLabel = `${SLOT_MASA[blok.mula]} – ${SLOT_MASA[blok.tamat]}`;
-
-            html += `<td rowspan="${span}">
-              <div class="tt-block ${sudah ? 'siap' : ''}">
-                <div class="tt-class-name">${escapeHTML(blok.kelas)} ${blok.tingkatan ? `<small>(T${escapeHTML(blok.tingkatan)})</small>` : ''}</div>
-                <div style="font-size:0.74rem; color:var(--text-muted);">⏰ ${masaLabel}</div>
-                <div class="tt-actions">
-                  ${sudah
-                    ? `<button type="button" class="btn btn-success" style="padding:3px 7px; font-size:0.72rem;" onclick="editRPH('${escapeHTML(rphPadan.id)}')">✓ RPH Siap</button>`
-                    : `<button type="button" class="btn btn-primary" style="padding:3px 7px; font-size:0.72rem;" onclick="buatRphDariBlok('${escapeHTML(mAktif)}', ${h}, '${escapeHTML(blok.tingkatan || '4')}', '${escapeHTML(blok.kelas)}', '${masaLabel}')">+ Buat RPH</button>`
-                  }
-                  <button type="button" class="btn btn-danger" style="padding:3px 6px; font-size:0.7rem;" title="Buang kelas" onclick="padamKelasJadual('${escapeHTML(blok.id)}')">×</button>
-                </div>
+            <div class="picker-row no-print">
+              <select id="dd-unit" class="jawi" onchange="if(this.value) document.getElementById('rph-unit').value=this.value"></select>
+              <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('unit')">+</button>
+              <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('unit','dd-unit')">🗑️</button>
+            </div>
+            <div class="picker-row no-print">
+              <select id="dd-tajuk" class="jawi" onchange="if(this.value) document.getElementById('rph-tajuk').value=this.value"></select>
+              <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('tajuk')">+</button>
+              <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('tajuk','dd-tajuk')">🗑️</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 2fr; gap:6px; margin-top:4px;">
+              <input type="text" id="rph-bidang" class="jawi" placeholder="بيدڠ" />
+              <input type="text" id="rph-unit" class="jawi" placeholder="اونيت" />
+              <input type="text" id="rph-tajuk" class="jawi" placeholder="تاجوق" />
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="sub-header">ستندرد كاندوڠن</td>
+          <td colspan="5">
+            <div class="picker-row no-print">
+              <select id="dd-sk" class="jawi" onchange="tambahTeksKe('rph-sk', this)"></select>
+              <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('sk')">+</button>
+              <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('sk','dd-sk')">🗑️</button>
+            </div>
+            <textarea id="rph-sk" rows="2" class="jawi" placeholder="ستندرد كاندوڠن..."></textarea>
+          </td>
+        </tr>
+        <tr>
+          <td class="sub-header">ستندرد فمبلاجرن / أوبجيكتيف</td>
+          <td colspan="5">
+            <div class="picker-row no-print">
+              <select id="dd-sp" class="jawi" onchange="tambahTeksKe('rph-sp', this)"></select>
+              <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('sp')">+</button>
+              <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('sp','dd-sp')">🗑️</button>
+            </div>
+            <textarea id="rph-sp" rows="3" class="jawi" placeholder="موريد بوليه:..."></textarea>
+          </td>
+        </tr>
+        <tr>
+          <td class="sub-header">اكتيؤتي<br><small style="font-weight:400;">(Global Semua Tingkatan)</small></td>
+          <td colspan="5">
+            <div class="akt-stage">
+              <div class="akt-stage-head">٥ مينيت (ڤرمولاءن)</div>
+              <textarea id="akt-permulaan" rows="2" class="jawi">ڤلاجر دان ڬورو ممباچ دعاء سبلوم ممولاکن کلس
+ڬورو مڠوروسکن کلس سبلوم مولا کلس</textarea>
+            </div>
+            <div class="akt-stage">
+              <div class="akt-stage-head">٥ مينيت (سيت ايندوکسي)</div>
+              <div class="picker-row no-print">
+                <select id="dd-induksi" class="jawi" onchange="tambahChip('induksi', this)"></select>
+                <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('induksi')">+</button>
+                <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('induksi','dd-induksi')">🗑️</button>
               </div>
-            </td>`;
-          } else {
-            html += `<td></td>`;
-          }
-        }
-        html += `</tr>`;
-      }
-      tbl.innerHTML = html + '</tbody>';
-    }
-
-    function buatRphDariBlok(minggu, hariIdx, tingkatan, kelas, masa) {
-      document.getElementById('edit-rph-id').value = '';
-      document.getElementById('rph-minggu').value = minggu;
-      document.getElementById('rph-pilih-minggu-takwim').value = minggu;
-      document.getElementById('rph-hari').value = HARI_JAWI[hariIdx];
-      document.getElementById('rph-kelas').value = kelas;
-      document.getElementById('rph-masa').value = masa;
-      document.getElementById('pilih-tingkatan-level').value = tingkatan;
-      tukarTingkatanAktif();
-
-      const itemTakwim = bacaTakwim().find((i) => String(i.minggu) === String(minggu));
-      if (itemTakwim) {
-        const d = new Date(itemTakwim.mula + 'T00:00:00');
-        d.setDate(d.getDate() + hariIdx);
-        document.getElementById('rph-tarikh').value = `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
-      }
-      bukaTab('rph');
-      paparToast(`Slot ${HARI_NAMA[hariIdx]} ${kelas} (${masa}) dimuatkan ke borang RPH.`);
-    }
-
-    // ==================== RPH SIMPAN, EDIT, PRATONTON & WORD ====================
-    function bacaRekod() {
-      try { return JSON.parse(localStorage.getItem(kunciProfil('rekod'))) || []; }
-      catch (e) { return []; }
-    }
-
-    function setAktivitiLalaiKeBorang() {
-      document.getElementById('rph-akt1').value = AKT_LALAI.akt1;
-      document.getElementById('rph-akt3').value = AKT_LALAI.akt3;
-      document.getElementById('rph-akt5').value = AKT_LALAI.akt5;
-      senaraiKad.akt2 = [...AKT_LALAI.akt2];
-      senaraiKad.akt4 = [...AKT_LALAI.akt4];
-      renderKadAktiviti('akt2');
-      renderKadAktiviti('akt4');
-    }
-
-    function kumpulDataBorang() {
-      return {
-        id: document.getElementById('edit-rph-id').value || String(Date.now()),
-        tingkatan: document.getElementById('pilih-tingkatan-level').value,
-        minggu: document.getElementById('rph-minggu').value,
-        tarikh: document.getElementById('rph-tarikh').value,
-        hari: document.getElementById('rph-hari').value,
-        kelas: document.getElementById('rph-kelas').value,
-        masa: document.getElementById('rph-masa').value,
-        hadir: document.getElementById('rph-hadir').value,
-        jumlah: document.getElementById('rph-jumlah').value,
-        bidang: document.getElementById('rph-bidang').value,
-        unit: document.getElementById('rph-unit').value,
-        tajuk: document.getElementById('rph-tajuk').value,
-        sk: document.getElementById('rph-sk').value,
-        sp: document.getElementById('rph-sp').value,
-        akt1: document.getElementById('rph-akt1').value,
-        akt2List: [...(senaraiKad.akt2 || [])],
-        akt3: document.getElementById('rph-akt3').value,
-        akt4List: [...(senaraiKad.akt4 || [])],
-        akt5: document.getElementById('rph-akt5').value,
-        refYa: document.getElementById('rph-ref-ya').value,
-        refTidak: document.getElementById('rph-ref-tidak').value,
-        catatan: document.getElementById('rph-catatan').value,
-        tidakHadir: document.getElementById('rph-tidak-hadir').value
-      };
-    }
-
-    function simpanRPH() {
-      const data = kumpulDataBorang();
-      const rekod = bacaRekod();
-      const idx = rekod.findIndex((r) => r.id === data.id);
-      if (idx >= 0) rekod[idx] = data;
-      else rekod.unshift(data);
-      localStorage.setItem(kunciProfil('rekod'), JSON.stringify(rekod));
-      document.getElementById('edit-rph-id').value = data.id;
-      renderTimetable();
-      paparToast(`RPH Minggu ${data.minggu} berjaya disimpan!`);
-    }
-
-    function kosongkanBorang() {
-      document.getElementById('edit-rph-id').value = '';
-      ['rph-bidang', 'rph-unit', 'rph-tajuk', 'rph-sk', 'rph-sp', 'rph-catatan', 'rph-tidak-hadir'].forEach((id) => {
-        document.getElementById(id).value = '';
-      });
-      setAktivitiLalaiKeBorang();
-      paparToast('Borang RPH baharu sedia.');
-    }
-
-    function editRPH(id) {
-      const r = bacaRekod().find((item) => item.id === id);
-      if (!r) return;
-      document.getElementById('edit-rph-id').value = r.id;
-      if (r.tingkatan) {
-        document.getElementById('pilih-tingkatan-level').value = r.tingkatan;
-        tukarTingkatanAktif();
-      }
-      document.getElementById('rph-minggu').value = r.minggu || '';
-      document.getElementById('rph-tarikh').value = r.tarikh || '';
-      document.getElementById('rph-hari').value = r.hari || 'اثنين';
-      document.getElementById('rph-kelas').value = r.kelas || '';
-      document.getElementById('rph-masa').value = r.masa || '';
-      document.getElementById('rph-hadir').value = r.hadir || '0';
-      document.getElementById('rph-jumlah').value = r.jumlah || '0';
-      document.getElementById('rph-bidang').value = r.bidang || '';
-      document.getElementById('rph-unit').value = r.unit || '';
-      document.getElementById('rph-tajuk').value = r.tajuk || '';
-      document.getElementById('rph-sk').value = r.sk || '';
-      document.getElementById('rph-sp').value = r.sp || '';
-      document.getElementById('rph-akt1').value = r.akt1 !== undefined ? r.akt1 : AKT_LALAI.akt1;
-      document.getElementById('rph-akt3').value = r.akt3 !== undefined ? r.akt3 : AKT_LALAI.akt3;
-      document.getElementById('rph-akt5').value = r.akt5 !== undefined ? r.akt5 : AKT_LALAI.akt5;
-      senaraiKad.akt2 = Array.isArray(r.akt2List) ? [...r.akt2List] : [...AKT_LALAI.akt2];
-      senaraiKad.akt4 = Array.isArray(r.akt4List) ? [...r.akt4List] : [...AKT_LALAI.akt4];
-      renderKadAktiviti('akt2');
-      renderKadAktiviti('akt4');
-      document.getElementById('rph-ref-ya').value = r.refYa || '0';
-      document.getElementById('rph-catatan').value = r.catatan || '';
-      document.getElementById('rph-tidak-hadir').value = r.tidakHadir || '';
-      autoSyncRefleksi();
-      bukaTab('rph');
-      paparToast('RPH dimuatkan untuk diedit.');
-    }
-
-    function padamRPH(id) {
-      bukaModalSah('Padam rekod RPH ini secara kekal?', () => {
-        const baki = bacaRekod().filter((r) => r.id !== id);
-        localStorage.setItem(kunciProfil('rekod'), JSON.stringify(baki));
-        paparSenaraiRPH();
-        renderTimetable();
-        paparToast('Rekod RPH telah dipadam.');
-      });
-    }
-
-    function paparSenaraiRPH() {
-      const rekod = bacaRekod();
-      const tapis = document.getElementById('tapis-minggu');
-      const nilaiSemasa = tapis.value;
-      const mingguUnik = [...new Set(rekod.map((r) => String(r.minggu)))].sort((a, b) => Number(a) - Number(b));
-
-      tapis.innerHTML = '<option value="semua">Semua Minggu</option>' +
-        mingguUnik.map((m) => `<option value="${escapeHTML(m)}">Minggu ${escapeHTML(m)}</option>`).join('');
-      if (mingguUnik.includes(nilaiSemasa)) tapis.value = nilaiSemasa;
-
-      const ditapis = tapis.value === 'semua' ? rekod : rekod.filter((r) => String(r.minggu) === tapis.value);
-      const bekas = document.getElementById('senarai-rekod-rph');
-      bekas.innerHTML = '';
-
-      if (!ditapis.length) {
-        bekas.innerHTML = '<div class="empty-state">Belum ada rekod RPH disimpan.</div>';
-        return;
-      }
-
-      const kumpulan = {};
-      ditapis.forEach((r) => {
-        const k = String(r.minggu || '1');
-        if (!kumpulan[k]) kumpulan[k] = [];
-        kumpulan[k].push(r);
-      });
-
-      Object.keys(kumpulan).sort((a, b) => Number(a) - Number(b)).forEach((m) => {
-        const header = document.createElement('div');
-        header.className = 'week-group-header';
-        header.textContent = `📁 Minggu ${m} (${kumpulan[m].length} RPH)`;
-        bekas.appendChild(header);
-
-        kumpulan[m].forEach((r) => {
-          const div = document.createElement('div');
-          div.className = 'list-item';
-          div.innerHTML = `
-            <div>
-              <span class="badge">Minggu ${escapeHTML(r.minggu)}</span>
-              <strong style="margin-left:6px;">${escapeHTML(r.tarikh)} (${escapeHTML(r.hari)})</strong> &mdash;
-              Kelas: <strong>${escapeHTML(r.kelas)}</strong> | ${escapeHTML(r.masa)}
-              <div class="jawi" style="color:var(--maroon); margin-top:4px;">
-                ${escapeHTML(r.bidang)} | ${escapeHTML(r.unit)} | <strong>${escapeHTML(r.tajuk)}</strong>
+              <div id="chips-induksi" class="chips-container"></div>
+            </div>
+            <div class="akt-stage">
+              <div class="akt-stage-head">١٥ مينيت</div>
+              <textarea id="akt-15" rows="3" class="jawi">ڬورو مڽاتاکن اوبجيکتيف ڤمبلاجرن
+ڬورو ممبوات ڤنرڠن مڠناءي تاجوق ڤربينچڠن
+ڬورو ممبوک سيسي سوءال جواب</textarea>
+            </div>
+            <div class="akt-stage">
+              <div class="akt-stage-head">٢٥ مينيت (اکتيۏيتي)</div>
+              <div class="picker-row no-print">
+                <select id="dd-aktiviti25" class="jawi" onchange="tambahChip('aktiviti25', this)"></select>
+                <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('aktiviti25')">+</button>
+                <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('aktiviti25','dd-aktiviti25')">🗑️</button>
+              </div>
+              <div id="chips-aktiviti25" class="chips-container"></div>
+            </div>
+            <div class="akt-stage">
+              <div class="akt-stage-head">١٠ مينيت (ڤنوتوڤ)</div>
+              <textarea id="akt-penutup" rows="2" class="jawi">ڬورو ممبوک سيسي سوءال جواب
+ڬورو دان موريد ممبوات روموسن ريڠکس</textarea>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="sub-header">ريفليكسي</td>
+          <td colspan="5">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="direction:ltr; display:inline-flex; align-items:center; gap:4px;">
+                  <input type="number" id="rph-ref-ya" value="19" min="0" oninput="kiraBakiRefleksi()" class="biru" style="width:65px; text-align:center;" />
+                  <strong class="biru">/</strong>
+                  <input type="number" id="rph-ref-j1" value="23" readonly class="biru" style="width:65px; text-align:center; background:#f0f6fc;" />
+                </span>
+                <span class="jawi biru">اورڠ موريد داڤت مڠواساءي اوبجيکتيف ڤمبلاجرن</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="direction:ltr; display:inline-flex; align-items:center; gap:4px;">
+                  <input type="number" id="rph-ref-tidak" value="4" min="0" readonly class="biru" style="width:65px; text-align:center; background:#f0f6fc;" />
+                  <strong class="biru">/</strong>
+                  <input type="number" id="rph-ref-j2" value="23" readonly class="biru" style="width:65px; text-align:center; background:#f0f6fc;" />
+                </span>
+                <span class="jawi biru">اورڠ موريد تيدق داڤت مڠواساءي اوبجيکتيف ڤمبلاجرن</span>
               </div>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-gold" onclick="bukaPratontonRekod('${escapeHTML(r.id)}')">👁️ Pratonton</button>
-              <button type="button" class="btn btn-outline" onclick="editRPH('${escapeHTML(r.id)}')">✏️ Edit</button>
-              <button type="button" class="btn btn-danger" onclick="padamRPH('${escapeHTML(r.id)}')">🗑️</button>
+          </td>
+        </tr>
+        <tr>
+          <td class="sub-header">چاتتن</td>
+          <td colspan="5">
+            <div class="picker-row no-print">
+              <select id="dd-catatan" class="jawi" onchange="tambahTeksKe('rph-catatan', this)"></select>
+              <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('catatan')">+</button>
+              <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('catatan','dd-catatan')">🗑️</button>
             </div>
-          `;
-          bekas.appendChild(div);
-        });
-      });
+            <textarea id="rph-catatan" rows="2" class="jawi biru" placeholder="موريد دمينتا اونتوق منچاري معلومت..."></textarea>
+          </td>
+        </tr>
+        <tr>
+          <td class="sub-header">ڤلاجر يڠ تيدق حاضير</td>
+          <td colspan="5"><input type="text" id="rph-tidak-hadir" placeholder="Nama pelajar tidak hadir..." /></td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- PANEL 2: JADUAL WAKTU -->
+  <section id="panel-jadual" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Jadual Waktu (Timetable Grid) — Pautan Terus ke RPH</span>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <select id="jadual-pilih-minggu" onchange="renderTimetable()" style="width:auto;"></select>
+          <button class="btn btn-primary" onclick="bukaModalTambahKelas()">+ Tambah Kelas (Blok 1 Jam / 2 Masa)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="timetable" id="timetable-grid"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 3: REKOD & MINGGUAN -->
+  <section id="panel-rekod" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Rekod RPH Mengikut Minggu</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <select id="tapis-minggu" onchange="paparSenaraiRPH()" style="width:auto;"></select>
+          <button class="btn btn-gold" onclick="muatTurunMingguanWord()">📄 Muat Turun Mingguan (Word)</button>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak / PDF</button>
+        </div>
+      </div>
+      <div id="senarai-rekod-rph"></div>
+    </div>
+  </section>
+
+  <!-- PANEL 4: TAKWIM MINGGU -->
+  <section id="panel-takwim" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Takwim Minggu Persekolahan Tersuai (KPM / Sekolah)</span>
+        <button class="btn btn-primary" onclick="tambahMingguTakwim()">+ Tambah Minggu Baharu</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">
+        Tetapkan atau ubah <strong>nombor minggu</strong> dan <strong>tarikh mula (Isnin)</strong>. Klik ikon tong sampah untuk memadam minggu (akan keluar kotak pengesahan dengan butang <strong>Batal</strong> &amp; <strong>Ya, Padam</strong>).
+      </p>
+      <div id="senarai-takwim"></div>
+    </div>
+  </section>
+
+  <!-- PANEL 5: BANK DATA -->
+  <section id="panel-bank" class="panel">
+    <div class="card">
+      <div class="card-title"><span>Bank Data RPH (Tambah Pukal / Padam)</span></div>
+      <div class="control-bar">
+        <div class="control-group">
+          <label>Tingkatan</label>
+          <select id="bank-tk" onchange="paparBank()">
+            <option value="1">Tingkatan 1</option>
+            <option value="2">Tingkatan 2</option>
+            <option value="3">Tingkatan 3</option>
+            <option value="4" selected>Tingkatan 4</option>
+            <option value="5">Tingkatan 5</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Kategori</label>
+          <select id="bank-kat" onchange="paparBank()">
+            <option value="bidang">Bidang (Global)</option>
+            <option value="unit">Unit 1–50 (Global)</option>
+            <option value="tajuk">Tajuk</option>
+            <option value="sk">Standard Kandungan (SK)</option>
+            <option value="sp">Standard Pembelajaran / Objektif (SP)</option>
+            <option value="induksi">5 Minit Set Induksi (Global)</option>
+            <option value="aktiviti25">25 Minit Aktiviti (Global)</option>
+            <option value="catatan">Catatan (Global)</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="bank-input" rows="3" class="jawi" placeholder="تمڤل باڽق باريس دسيني (1 باريس = 1 ڤيليهن)"></textarea>
+      <div style="margin:10px 0 14px;">
+        <button class="btn btn-primary" onclick="tambahBankDariTab()">+ Tambah Pukal</button>
+      </div>
+      <div id="bank-senarai"></div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL PENGESAHAN PADAM (SUDAH DIBAIKI LENGKAP) -->
+<div class="modal-backdrop" id="modal-sah">
+  <div class="modal-box" style="max-width:420px;">
+    <h3 style="margin:0 0 10px; color:var(--maroon);">Pengesahan Padam</h3>
+    <p id="modal-sah-mesej" style="margin:0;">Adakah anda pasti mahu memadam item ini?</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" onclick="tutupModal('modal-sah')">Batal</button>
+      <button type="button" class="btn btn-danger" onclick="laksanaPadamSah()">Ya, Padam</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KOD SYNC PERIBADI (FIREBASE) -->
+<div class="modal-backdrop" id="modal-sync">
+  <div class="modal-box" style="max-width:480px;">
+    <h3 style="margin:0 0 8px; color:var(--maroon);">🔑 Kod Sync Peribadi (Telefon ↔ Tablet ↔ Laptop)</h3>
+    <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">
+      Masukkan <strong>Kod Rahsia Peribadi</strong> anda yang sama di telefon, tablet, dan laptop (contoh: <code>ustazfarhan2026</code>) supaya semua data diselaraskan secara automatik dan <strong>guru lain tidak boleh melihat data anda</strong>.
+    </p>
+    <input type="text" id="input-kod-sync" placeholder="Contoh: ustazfarhan2026" />
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" onclick="tutupModal('modal-sync')">Batal</button>
+      <button type="button" class="btn btn-primary" onclick="simpanKodSync()">💾 Aktifkan Sync</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TAMBAH PUKAL -->
+<div class="modal-backdrop" id="modal-tambah">
+  <div class="modal-box" style="max-width:520px;">
+    <h3 id="modal-tambah-tajuk" style="margin-top:0; color:var(--maroon);">Tambah Item</h3>
+    <textarea id="modal-tambah-teks" rows="4" class="jawi" placeholder="تمڤل دسيني (1 باريس = 1 ڤيليهن)..."></textarea>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" onclick="tutupModal('modal-tambah')">Batal</button>
+      <button type="button" class="btn btn-primary" onclick="simpanModalTambah()">+ Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TAMBAH KELAS JADUAL -->
+<div class="modal-backdrop" id="modal-kelas">
+  <div class="modal-box" style="max-width:460px;">
+    <h3 style="margin-top:0; color:var(--maroon);">Tambah Kelas ke Jadual Waktu</h3>
+    <div style="display:grid; gap:10px;">
+      <div>
+        <label style="font-size:0.8rem; font-weight:700;">Hari</label>
+        <select id="mk-hari">
+          <option value="0">Isnin</option><option value="1">Selasa</option><option value="2">Rabu</option><option value="3">Khamis</option><option value="4">Jumaat</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:0.8rem; font-weight:700;">Nama Kelas &amp; Subjek</label>
+        <input type="text" id="mk-kelas" placeholder="Cth: 4E PAI" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div><label style="font-size:0.8rem; font-weight:700;">Masa Mula</label><select id="mk-mula"></select></div>
+        <div><label style="font-size:0.8rem; font-weight:700;">Masa Tamat</label><select id="mk-tamat"></select></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" onclick="tutupModal('modal-kelas')">Batal</button>
+      <button type="button" class="btn btn-primary" onclick="simpanKelasJadual()">+ Tambah ke Jadual</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PRATONTON -->
+<div class="modal-backdrop" id="modal-preview">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; color:var(--maroon);">Pratonton Dokumen RPH</h3>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-gold" onclick="muatTurunSatuWord()">📄 Word</button>
+        <button class="btn btn-outline" onclick="tutupModal('modal-preview')">Tutup</button>
+      </div>
+    </div>
+    <div id="preview-kandungan"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   TAMPAL CONFIG FIREBASE ANDA DI SINI UNTUK AUTO-SYNC
+   (Jika dibiarkan kosong, app berjalan dalam Mod Peranti/Backup)
+========================================================= */
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+
+let db = null;
+let firebaseAktif = false;
+try {
+  if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL) {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.database();
+    firebaseAktif = true;
+  }
+} catch (e) { console.warn('Firebase init:', e); }
+
+/* --- MULTI-USER & KUNCI --- */
+const K_PROFIL_LIST = 'smart_rph_profil_list';
+const K_PROFIL_AKTIF = 'smart_rph_profil_aktif';
+const K_SYNC_CODE = 'smart_rph_sync_code';
+
+function idProfil() { return localStorage.getItem(K_PROFIL_AKTIF) || 'utama'; }
+function kunci(jenis) { return `smart_rph_${idProfil()}_${jenis}`; }
+
+function bacaSenaraiProfil() {
+  try { return JSON.parse(localStorage.getItem(K_PROFIL_LIST)) || [{ id: 'utama', nama: 'Guru Utama (Saya)' }]; }
+  catch { return [{ id: 'utama', nama: 'Guru Utama (Saya)' }]; }
+}
+function renderProfil() {
+  const arr = bacaSenaraiProfil(), aktif = idProfil();
+  document.getElementById('pilih-profil').innerHTML = arr.map(p =>
+    `<option value="${p.id}" ${p.id === aktif ? 'selected' : ''}>${p.nama}</option>`
+  ).join('');
+}
+function tambahProfil() {
+  const nama = prompt('Masukkan nama guru baharu:');
+  if (!nama || !nama.trim()) return;
+  const arr = bacaSenaraiProfil();
+  const id = 'guru_' + Date.now();
+  arr.push({ id, nama: nama.trim() });
+  localStorage.setItem(K_PROFIL_LIST, JSON.stringify(arr));
+  localStorage.setItem(K_PROFIL_AKTIF, id);
+  muatSemulaSemua();
+  toast(`Profil "${nama.trim()}" dicipta.`);
+}
+function tukarProfil(id) {
+  localStorage.setItem(K_PROFIL_AKTIF, id);
+  muatSemulaSemua();
+  toast('Profil ditukar.');
+}
+function sahkanPadamProfil() {
+  const aktif = idProfil();
+  if (aktif === 'utama') return toast('Profil utama tidak boleh dipadam.');
+  bukaModalSah('Padam profil guru ini dan semua datanya di peranti ini?', () => {
+    const arr = bacaSenaraiProfil().filter(p => p.id !== aktif);
+    localStorage.setItem(K_PROFIL_LIST, JSON.stringify(arr));
+    localStorage.setItem(K_PROFIL_AKTIF, 'utama');
+    muatSemulaSemua();
+    toast('Profil dipadam.');
+  });
+}
+
+/* --- AUTO-SYNC FIREBASE --- */
+function bukaModalSync() {
+  document.getElementById('input-kod-sync').value = localStorage.getItem(K_SYNC_CODE) || '';
+  document.getElementById('modal-sync').classList.add('show');
+}
+function simpanKodSync() {
+  const kod = document.getElementById('input-kod-sync').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!kod) return toast('Sila masukkan kod (huruf/nombor sahaja).');
+  localStorage.setItem(K_SYNC_CODE, kod);
+  tutupModal('modal-sync');
+  if (!firebaseAktif) {
+    toast('Kod disimpan. Tambah FIREBASE_CONFIG dalam index.html untuk auto-sync awan.');
+    return;
+  }
+  dengarCloudSync();
+  hantarKeCloud();
+  toast('Auto-Sync diaktifkan!');
+}
+function kemaskiniBadgeSync() {
+  const b = document.getElementById('status-sync');
+  const kod = localStorage.getItem(K_SYNC_CODE);
+  if (firebaseAktif && kod) {
+    b.className = 'sync-badge online';
+    b.textContent = `● Sync Aktif (${kod})`;
+  } else {
+    b.className = 'sync-badge';
+    b.textContent = 'Mod Peranti (Backup JSON)';
+  }
+}
+function hantarKeCloud() {
+  if (!firebaseAktif) return;
+  const kod = localStorage.getItem(K_SYNC_CODE);
+  if (!kod) return;
+  const payload = {
+    rekod: bacaRekod(),
+    bank: bacaBank(),
+    jadual: bacaJadual(),
+    takwim: bacaTakwim(),
+    logo: localStorage.getItem(kunci('logo')) || '',
+    updatedAt: Date.now()
+  };
+  db.ref('users/' + kod).set(payload).catch(console.error);
+}
+function dengarCloudSync() {
+  if (!firebaseAktif) return;
+  const kod = localStorage.getItem(K_SYNC_CODE);
+  if (!kod) return;
+  kemaskiniBadgeSync();
+  db.ref('users/' + kod).on('value', snap => {
+    const d = snap.val();
+    if (!d) return;
+    if (d.rekod) localStorage.setItem(kunci('rekod'), JSON.stringify(d.rekod));
+    if (d.bank) localStorage.setItem(kunci('bank'), JSON.stringify(d.bank));
+    if (d.jadual) localStorage.setItem(kunci('jadual'), JSON.stringify(d.jadual));
+    if (d.takwim) localStorage.setItem(kunci('takwim'), JSON.stringify(d.takwim));
+    if (typeof d.logo === 'string') localStorage.setItem(kunci('logo'), d.logo);
+    muatSemulaSemua();
+  });
+}
+
+/* --- BACKUP / RESTORE JSON --- */
+function eksportJSON() {
+  const data = {
+    rekod: bacaRekod(), bank: bacaBank(), jadual: bacaJadual(),
+    takwim: bacaTakwim(), logo: localStorage.getItem(kunci('logo')) || ''
+  };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  a.download = `SMART_RPH_Backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+function importJSON(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (d.rekod) localStorage.setItem(kunci('rekod'), JSON.stringify(d.rekod));
+      if (d.bank) localStorage.setItem(kunci('bank'), JSON.stringify(d.bank));
+      if (d.jadual) localStorage.setItem(kunci('jadual'), JSON.stringify(d.jadual));
+      if (d.takwim) localStorage.setItem(kunci('takwim'), JSON.stringify(d.takwim));
+      if (d.logo) localStorage.setItem(kunci('logo'), d.logo);
+      muatSemulaSemua(); hantarKeCloud();
+      toast('Data berjaya dipulihkan!');
+    } catch { toast('Fail sandaran tidak sah.'); }
+  };
+  r.readAsText(f);
+}
+
+/* --- PEMBOLEHUBAH & UTILITI --- */
+const GLOBAL_KAT = ['bidang', 'unit', 'induksi', 'aktiviti25', 'catatan'];
+const HARI_NAMA = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat'];
+const HARI_JAWI = ['اثنين', 'ثلاث', 'اربعاء', 'خميس', 'جمعة'];
+const SLOT_MASA = ['7:00','7:30','8:00','8:30','9:00','9:30','10:00','10:20','10:50','11:20','11:50','12:20','12:50','1:20'];
+let katModal = 'tajuk';
+let callbackPadam = null;
+let chipData = {
+  induksi: ['ڬورو ممبوات کوءيز ريڠکس مڠناءي حکوم تجويد'],
+  aktiviti25: ['موريد ممبنتوق کومڤولن - موريد ممبوات ڤرسدياءن ( لمبرن کرجا ) اونتوق اکتيۏيتي “3 STRAY, 1 STAY”']
+};
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function bukaTab(nama, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + nama).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (nama === 'jadual') renderTimetable();
+  if (nama === 'rekod') paparSenaraiRPH();
+  if (nama === 'takwim') renderTakwim();
+  if (nama === 'bank') paparBank();
+}
+function tutupModal(id) { document.getElementById(id).classList.remove('show'); }
+function bukaModalSah(mesej, cb) {
+  document.getElementById('modal-sah-mesej').textContent = mesej;
+  callbackPadam = cb;
+  document.getElementById('modal-sah').classList.add('show');
+}
+function laksanaPadamSah() {
+  if (typeof callbackPadam === 'function') callbackPadam();
+  callbackPadam = null;
+  tutupModal('modal-sah');
+}
+
+/* --- LOGO --- */
+function muatNaikLogo(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { localStorage.setItem(kunci('logo'), r.result); paparLogo(); hantarKeCloud(); toast('Logo disimpan!'); };
+  r.readAsDataURL(f);
+}
+function buangLogo() { localStorage.removeItem(kunci('logo')); paparLogo(); hantarKeCloud(); toast('Logo dibuang.'); }
+function paparLogo() {
+  const src = localStorage.getItem(kunci('logo')) || '';
+  const img = document.getElementById('papar-logo-rph');
+  if (src) { img.src = src; img.style.display = 'inline-block'; } else { img.style.display = 'none'; }
+}
+
+/* --- BANK DATA --- */
+function bankLalai() {
+  return {
+    global: {
+      bidang: ['القرءان', 'حديث', 'عقيدة', 'فقه', 'سيرة دان تمدون إسلام', 'اخلاق إسلامية', 'جاوي دان خط'],
+      unit: Array.from({ length: 50 }, (_, i) => `اونيت ${i + 1}`),
+      induksi: ['ڬورو ممبوات کوءيز ريڠکس مڠناءي حکوم تجويد'],
+      aktiviti25: ['موريد ممبنتوق کومڤولن - موريد ممبوات ڤرسدياءن ( لمبرن کرجا ) اونتوق اکتيۏيتي “3 STRAY, 1 STAY”'],
+      catatan: ['موريد دمينتا اونتوق منچاري معلومت مڠناءي حکوم تجويد']
+    },
+    '1': { tajuk: [], sk: [], sp: [] }, '2': { tajuk: [], sk: [], sp: [] },
+    '3': { tajuk: [], sk: [], sp: [] },
+    '4': {
+      tajuk: ['حكوم تجويد'],
+      sk: ['منيلاي حكوم تجويد يڠ دڤلاجري دان مڠعملكنڽ دالم باچاءن القرءان سچارا برادب دان استقامة.'],
+      sp: ['منجلسكن مقصود دان چارا باچاءن حكوم تجويد برايكوت بسرتا چونتوه: حكوم مد، مد صله.']
+    },
+    '5': { tajuk: [], sk: [], sp: [] }
+  };
+}
+function bacaBank() { try { return JSON.parse(localStorage.getItem(kunci('bank'))) || bankLalai(); } catch { return bankLalai(); } }
+function simpanBank(b) { localStorage.setItem(kunci('bank'), JSON.stringify(b)); hantarKeCloud(); }
+function isiDD(id, arr, label) {
+  const s = document.getElementById(id); if (!s) return;
+  s.innerHTML = `<option value="">${label}</option>` + arr.map(x => `<option value="${x}">${x}</option>`).join('');
+}
+function tukarTingkatanAktif() {
+  const tk = document.getElementById('pilih-tingkatan-level').value;
+  const b = bacaBank(), d = b[tk] || { tajuk: [], sk: [], sp: [] };
+  isiDD('dd-bidang', b.global.bidang, '-- ڤيليه بيدڠ --');
+  isiDD('dd-unit', b.global.unit, '-- ڤيليه اونيت --');
+  isiDD('dd-tajuk', d.tajuk, `-- ڤيليه تاجوق (ت${tk}) --`);
+  isiDD('dd-sk', d.sk, `-- ڤيليه SK (ت${tk}) --`);
+  isiDD('dd-sp', d.sp, `-- ڤيليه SP (ت${tk}) --`);
+  isiDD('dd-induksi', b.global.induksi, '-- ڤيليه سيت ايندوکسي --');
+  isiDD('dd-aktiviti25', b.global.aktiviti25, '-- ڤيليه اكتيؤتي 25 مينيت --');
+  isiDD('dd-catatan', b.global.catatan, '-- ڤيليه چاتتن --');
+}
+function tambahTeksKe(idTa, sel) {
+  if (!sel.value) return;
+  const ta = document.getElementById(idTa);
+  ta.value = ta.value.trim() ? ta.value.trim() + '\n' + sel.value : sel.value;
+  sel.value = '';
+}
+function bukaModalTambah(kat) {
+  katModal = kat;
+  document.getElementById('modal-tambah-tajuk').textContent = `Tambah ${kat.toUpperCase()} (Pukal)`;
+  document.getElementById('modal-tambah-teks').value = '';
+  document.getElementById('modal-tambah').classList.add('show');
+}
+function simpanModalTambah() {
+  const baris = document.getElementById('modal-tambah-teks').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!baris.length) return;
+  const b = bacaBank(), tk = document.getElementById('pilih-tingkatan-level').value;
+  if (GLOBAL_KAT.includes(katModal)) b.global[katModal].push(...baris);
+  else { if (!b[tk]) b[tk] = { tajuk: [], sk: [], sp: [] }; b[tk][katModal].push(...baris); }
+  simpanBank(b); tukarTingkatanAktif(); tutupModal('modal-tambah'); toast(`${baris.length} item ditambah!`);
+}
+function padamDariDropdown(kat, idSel) {
+  const val = document.getElementById(idSel).value; if (!val) return toast('Pilih item dahulu.');
+  bukaModalSah(`Padam "${val}" daripada senarai?`, () => {
+    const b = bacaBank(), tk = document.getElementById('pilih-tingkatan-level').value;
+    if (GLOBAL_KAT.includes(kat)) b.global[kat] = b.global[kat].filter(x => x !== val);
+    else b[tk][kat] = b[tk][kat].filter(x => x !== val);
+    simpanBank(b); tukarTingkatanAktif(); toast('Item dipadam.');
+  });
+}
+function paparBank() {
+  const tk = document.getElementById('bank-tk').value, kat = document.getElementById('bank-kat').value;
+  const b = bacaBank(), arr = GLOBAL_KAT.includes(kat) ? b.global[kat] : (b[tk] && b[tk][kat]) || [];
+  document.getElementById('bank-senarai').innerHTML = arr.map((x, i) => `
+    <div class="chip-box"><span class="jawi">${x}</span>
+      <button type="button" class="btn btn-danger btn-icon" onclick="padamBankIdx(${i})">🗑️</button>
+    </div>`).join('') || '<p style="color:var(--text-muted)">Tiada item.</p>';
+}
+function tambahBankDariTab() {
+  const tk = document.getElementById('bank-tk').value, kat = document.getElementById('bank-kat').value;
+  const baris = document.getElementById('bank-input').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!baris.length) return;
+  const b = bacaBank();
+  if (GLOBAL_KAT.includes(kat)) b.global[kat].push(...baris); else b[tk][kat].push(...baris);
+  simpanBank(b); document.getElementById('bank-input').value = ''; paparBank(); tukarTingkatanAktif(); toast('Ditambah!');
+}
+function padamBankIdx(i) {
+  const tk = document.getElementById('bank-tk').value, kat = document.getElementById('bank-kat').value;
+  const b = bacaBank();
+  if (GLOBAL_KAT.includes(kat)) b.global[kat].splice(i, 1); else b[tk][kat].splice(i, 1);
+  simpanBank(b); paparBank(); tukarTingkatanAktif();
+}
+
+/* --- CHIPS --- */
+function tambahChip(jenis, sel) { if (!sel.value) return; chipData[jenis].push(sel.value); sel.value = ''; renderChips(jenis); }
+function buangChip(jenis, idx) { chipData[jenis].splice(idx, 1); renderChips(jenis); }
+function renderChips(jenis) {
+  document.getElementById('chips-' + jenis).innerHTML = chipData[jenis].map((txt, i) => `
+    <div class="chip-box"><span class="jawi">${txt}</span>
+      <button type="button" class="btn btn-danger btn-icon no-print" onclick="buangChip('${jenis}', ${i})">×</button>
+    </div>`).join('');
+}
+
+/* --- REFLEKSI --- */
+function autoSyncRefleksi() {
+  const h = parseInt(document.getElementById('rph-hadir').value || '0', 10);
+  document.getElementById('rph-ref-j1').value = h;
+  document.getElementById('rph-ref-j2').value = h;
+  kiraBakiRefleksi();
+}
+function kiraBakiRefleksi() {
+  const h = parseInt(document.getElementById('rph-hadir').value || '0', 10);
+  const y = Math.min(h, parseInt(document.getElementById('rph-ref-ya').value || '0', 10));
+  document.getElementById('rph-ref-tidak').value = Math.max(0, h - y);
+}
+
+/* --- TAKWIM (DENGAN PENGESAHAN PADAM YANG SUDAH DIBAIKI) --- */
+function takwimLalai() {
+  return [
+    { minggu: 1, mula: '2027-01-04' }, { minggu: 2, mula: '2027-01-11' },
+    { minggu: 3, mula: '2027-01-18' }, { minggu: 4, mula: '2027-01-25' }
+  ];
+}
+function bacaTakwim() { try { return JSON.parse(localStorage.getItem(kunci('takwim'))) || takwimLalai(); } catch { return takwimLalai(); } }
+function simpanTakwim(t) { localStorage.setItem(kunci('takwim'), JSON.stringify(t)); kemaskiniDropdownTakwim(); hantarKeCloud(); }
+function kemaskiniDropdownTakwim() {
+  const t = bacaTakwim();
+  const opts = t.map(x => `<option value="${x.minggu}">Minggu ${x.minggu} (${x.mula})</option>`).join('');
+  document.getElementById('rph-pilih-minggu-takwim').innerHTML = opts;
+  document.getElementById('jadual-pilih-minggu').innerHTML = opts;
+}
+function pilihMingguPadaBorang() {
+  const m = document.getElementById('rph-pilih-minggu-takwim').value;
+  const x = bacaTakwim().find(i => String(i.minggu) === String(m));
+  if (x) {
+    document.getElementById('rph-minggu').value = x.minggu;
+    const d = new Date(x.mula + 'T00:00:00');
+    document.getElementById('rph-tarikh').value = `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`;
+  }
+}
+function renderTakwim() {
+  const t = bacaTakwim();
+  document.getElementById('senarai-takwim').innerHTML = t.map((x, i) => `
+    <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap; background:var(--cream); padding:8px 12px; border-radius:8px; border:1px solid var(--border-gold);">
+      <strong>Minggu</strong>
+      <input type="number" value="${x.minggu}" style="width:75px;" onchange="ubahTakwim(${i},'minggu',this.value)" />
+      <strong>Tarikh Mula (Isnin)</strong>
+      <input type="date" value="${x.mula}" style="width:auto;" onchange="ubahTakwim(${i},'mula',this.value)" />
+      <button type="button" class="btn btn-danger btn-icon" title="Padam Minggu" onclick="sahkanPadamTakwim(${i})">🗑️</button>
+    </div>`).join('') || '<p style="color:var(--text-muted)">Tiada minggu dalam takwim.</p>';
+}
+function ubahTakwim(i, k, v) { const t = bacaTakwim(); t[i][k] = k === 'minggu' ? Number(v) : v; simpanTakwim(t); toast('Takwim dikemas kini.'); }
+function tambahMingguTakwim() {
+  const t = bacaTakwim(), akhir = t[t.length - 1];
+  const d = akhir ? new Date(akhir.mula + 'T00:00:00') : new Date('2027-01-04T00:00:00');
+  d.setDate(d.getDate() + 7);
+  t.push({ minggu: akhir ? akhir.minggu + 1 : 1, mula: d.toISOString().slice(0, 10) });
+  simpanTakwim(t); renderTakwim(); toast('Minggu ditambah!');
+}
+function sahkanPadamTakwim(i) {
+  const t = bacaTakwim();
+  const item = t[i];
+  if (!item) return;
+  bukaModalSah(`Padam Minggu ${item.minggu} daripada takwim?`, () => {
+    const baru = bacaTakwim();
+    baru.splice(i, 1);
+    simpanTakwim(baru);
+    renderTakwim();
+    toast(`Minggu ${item.minggu} berjaya dipadam.`);
+  });
+}
+
+/* --- JADUAL WAKTU --- */
+function bacaJadual() { try { return JSON.parse(localStorage.getItem(kunci('jadual'))) || []; } catch { return []; } }
+function simpanJadual(j) { localStorage.setItem(kunci('jadual'), JSON.stringify(j)); hantarKeCloud(); }
+function bukaModalTambahKelas() {
+  document.getElementById('mk-mula').innerHTML = SLOT_MASA.slice(0, -1).map((m, i) => `<option value="${i}">${m}</option>`).join('');
+  document.getElementById('mk-tamat').innerHTML = SLOT_MASA.slice(1).map((m, i) => `<option value="${i+1}">${m}</option>`).join('');
+  document.getElementById('mk-tamat').value = 2;
+  document.getElementById('modal-kelas').classList.add('show');
+}
+function simpanKelasJadual() {
+  const hari = Number(document.getElementById('mk-hari').value);
+  const kelas = document.getElementById('mk-kelas').value.trim();
+  const mula = Number(document.getElementById('mk-mula').value);
+  const tamat = Number(document.getElementById('mk-tamat').value);
+  if (!kelas || tamat <= mula) return toast('Sila isi nama kelas dan julat masa yang sah.');
+  const j = bacaJadual();
+  j.push({ id: String(Date.now()), hari, kelas, mula, tamat });
+  simpanJadual(j); tutupModal('modal-kelas'); renderTimetable(); toast('Kelas ditambah ke jadual!');
+}
+function padamKelasJadual(id) {
+  bukaModalSah('Buang kelas ini daripada jadual waktu?', () => {
+    simpanJadual(bacaJadual().filter(x => x.id !== id));
+    renderTimetable();
+    toast('Kelas dibuang.');
+  });
+}
+function renderTimetable() {
+  const j = bacaJadual(), rekod = bacaRekod();
+  const mAktif = document.getElementById('jadual-pilih-minggu').value || '1';
+  const tbl = document.getElementById('timetable-grid');
+  let html = `<thead><tr><th style="width:110px;">Masa</th>${HARI_NAMA.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>`;
+  const skip = {};
+  for (let r = 0; r < SLOT_MASA.length - 1; r++) {
+    if (SLOT_MASA[r] === '10:00') {
+      html += `<tr class="rehat-row"><td>10:00 – 10:20</td><td colspan="5">REHAT</td></tr>`;
+      continue;
     }
-
-    function janaHtmlRPH(r) {
-      const nl2br = (t) => escapeHTML(t || '-').replace(/\n/g, '<br>');
-      const senaraiKeHtml = (arr) => {
-        if (!Array.isArray(arr) || !arr.length) return '-';
-        return arr.map((x) => `<div style="margin-bottom:4px; padding:3px 6px; border:1px solid #C5A059; background:#FAF6F0;">${nl2br(x)}</div>`).join('');
-      };
-      const logo = bacaLogo();
-      const logoHtml = logo
-        ? `<img src="${logo}" style="max-height:54px; max-width:64px; vertical-align:middle; margin-left:10px; background:#fff; padding:2px; border-radius:4px;" />`
-        : '';
-
-      return `
-        <table dir="rtl" border="1" cellpadding="6" cellspacing="0" style="width:100%; border-collapse:collapse; font-family:'Noto Naskh Arabic','Amiri','Traditional Arabic',serif; text-align:right; margin-bottom:20px; border:2px solid #4A0E1B;">
-          <tr>
-            <th colspan="6" style="background:#4A0E1B; color:#E2C275; font-size:16pt; text-align:center; padding:10px;">
-              ${logoHtml}<span style="vertical-align:middle;">رانچڠن ڤڠاجرن هارين</span>
-            </th>
-          </tr>
-          <tr>
-            <td style="background:#F1E9DC; width:13%;"><b>ميڠݢو</b></td><td style="width:20%;">${escapeHTML(r.minggu)}</td>
-            <td style="background:#F1E9DC; width:13%;"><b>تاريخ</b></td><td style="width:21%;">${escapeHTML(r.tarikh)}</td>
-            <td style="background:#F1E9DC; width:13%;"><b>هاري</b></td><td style="width:20%;">${escapeHTML(r.hari)}</td>
-          </tr>
-          <tr>
-            <td style="background:#F1E9DC;"><b>تيغكتن</b></td><td>${escapeHTML(r.kelas)}</td>
-            <td style="background:#F1E9DC;"><b>ماس</b></td><td>${escapeHTML(r.masa)}</td>
-            <td style="background:#F1E9DC;"><b>جملة فلاجر</b></td><td>${escapeHTML(r.hadir)}/${escapeHTML(r.jumlah)}</td>
-          </tr>
-          <tr>
-            <td style="background:#F1E9DC;"><b>بيدڠ / تاجوق</b></td>
-            <td colspan="5">${escapeHTML(r.bidang)} &mdash; ${escapeHTML(r.unit)} &mdash; <b>${escapeHTML(r.tajuk)}</b></td>
-          </tr>
-          <tr>
-            <td style="background:#F1E9DC;"><b>ستندرد كاندوڠن</b></td>
-            <td colspan="5">${nl2br(r.sk)}</td>
-          </tr>
-          <tr>
-            <td style="background:#F1E9DC;"><b>ستندرد فمبلاجرن / أوبجيكتيف</b></td>
-            <td colspan="5">${nl2br(r.sp)}</td>
-          </tr>
-          <tr>
-            <td style="background:#F1E9DC;"><b>اكتيؤتي</b></td>
-            <td colspan="5" style="padding:0;">
-              <table dir="rtl" border="1" cellpadding="5" cellspacing="0" style="width:100%; border-collapse:collapse;">
-                <tr>
-                  <td style="width:22%; background:#FAF6F0; font-weight:bold; text-align:center;">5 مينيت<br>(ڤرمولاءن)</td>
-                  <td>${nl2br(r.akt1)}</td>
-                </tr>
-                <tr>
-                  <td style="background:#FAF6F0; font-weight:bold; text-align:center;">5 مينيت<br>(سيت ايندوکسي)</td>
-                  <td>${senaraiKeHtml(r.akt2List)}</td>
-                </tr>
-                <tr>
-                  <td style="background:#FAF6F0; font-weight:bold; text-align:center;">15 مينيت</td>
-                  <td>${nl2br(r.akt3)}</td>
-                </tr>
-                <tr>
-                  <td style="background:#FAF6F0; font-weight:bold; text-align:center;">25 مينيت<br>(اکتيؤيتي)</td>
-                  <td>${senaraiKeHtml(r.akt4List)}</td>
-                </tr>
-                <tr>
-                  <td style="background:#FAF6F0; font-weight:bold; text-align:center;">10 مينيت<br>(ڤنوتوڤ)</td>
-                  <td>${nl2br(r.akt5)}</td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style="background:#F1E9DC;"><b>ريفليكسي</b></td>
-            <td colspan="5" style="background:#EFF6FF; color:#1D5B9B; font-weight:bold;">
-              <div style="margin-bottom:4px;">${escapeHTML(r.refYa)}/${escapeHTML(r.hadir)} اورڠ موريد داڤت مڠواساءي اوبجيکتيف ڤمبلاجرن</div>
-              <div>${escapeHTML(r.refTidak)}/${escapeHTML(r.hadir)} اورڠ موريد تيدق داڤت مڠواساءي اوبجيکتيف ڤمبلاجرن</div>
-            </td>
-          </tr>
-          <tr>
-            <td style="background:#F1E9DC; color:#1D5B9B;"><b>چاتتن</b></td>
-            <td colspan="5" style="background:#EFF6FF; color:#1D5B9B; font-weight:bold;">${nl2br(r.catatan)}</td>
-          </tr>
-          <tr>
-            <td style="background:#F1E9DC;"><b>ڤلاجر يڠ تيدق حاضير</b></td>
-            <td colspan="5">${escapeHTML(r.tidakHadir || '-')}</td>
-          </tr>
-        </table>
-      `;
+    html += `<tr><td><strong>${SLOT_MASA[r]} – ${SLOT_MASA[r+1]}</strong></td>`;
+    for (let h = 0; h < 5; h++) {
+      if (skip[`${h}-${r}`]) continue;
+      const blok = j.find(x => x.hari === h && x.mula === r);
+      if (blok) {
+        const span = Math.max(1, blok.tamat - blok.mula);
+        for (let k = 1; k < span; k++) skip[`${h}-${r+k}`] = true;
+        const sudah = rekod.some(rc => String(rc.minggu) === String(mAktif) && rc.hari === HARI_JAWI[h] && rc.kelas === blok.kelas);
+        html += `<td rowspan="${span}">
+          <div class="tt-block ${sudah ? 'siap' : ''}">
+            <strong>${blok.kelas}</strong><br>
+            <small>${SLOT_MASA[blok.mula]}–${SLOT_MASA[blok.tamat]}</small>
+            <div style="margin-top:4px; display:flex; gap:4px; justify-content:center;">
+              <button class="btn ${sudah ? 'btn-success' : 'btn-primary'}" style="padding:3px 7px; font-size:0.72rem;"
+                onclick="buatRphDariBlok(${mAktif}, ${h}, '${blok.kelas.replace(/'/g,"\\'")}', '${SLOT_MASA[blok.mula]} – ${SLOT_MASA[blok.tamat]}')">
+                ${sudah ? '✓ RPH Siap' : '+ Buat RPH'}
+              </button>
+              <button class="btn btn-danger" style="padding:3px 6px; font-size:0.7rem;" onclick="padamKelasJadual('${blok.id}')">×</button>
+            </div>
+          </div>
+        </td>`;
+      } else html += `<td></td>`;
     }
+    html += `</tr>`;
+  }
+  tbl.innerHTML = html + '</tbody>';
+}
+function buatRphDariBlok(minggu, hariIdx, kelas, masa) {
+  document.getElementById('edit-rph-id').value = '';
+  document.getElementById('rph-minggu').value = minggu;
+  document.getElementById('rph-pilih-minggu-takwim').value = minggu;
+  document.getElementById('rph-hari').value = HARI_JAWI[hariIdx];
+  document.getElementById('rph-kelas').value = kelas;
+  document.getElementById('rph-masa').value = masa;
+  const x = bacaTakwim().find(i => String(i.minggu) === String(minggu));
+  if (x) {
+    const d = new Date(x.mula + 'T00:00:00'); d.setDate(d.getDate() + hariIdx);
+    document.getElementById('rph-tarikh').value = `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`;
+  }
+  bukaTab('rph', document.querySelector('.tab-btn'));
+  toast(`Slot ${kelas} dimuatkan ke borang RPH.`);
+}
 
-    function paparPratontonObjek(r, idRekod) {
-      document.getElementById('pratonton-kandungan').innerHTML = janaHtmlRPH(r);
-      document.getElementById('btn-pratonton-edit').onclick = () => {
-        tutupModal('modal-pratonton');
-        if (idRekod) editRPH(idRekod);
-        else bukaTab('rph');
-      };
-      document.getElementById('btn-pratonton-word').onclick = () => {
-        muatTurunWordHtml(janaHtmlRPH(r), `RPH_M${r.minggu || '1'}_${(r.kelas || 'PAI').replace(/\s+/g, '_')}.doc`);
-      };
-      document.getElementById('modal-pratonton').classList.add('show');
-    }
+/* --- RPH SIMPAN, PRATONTON & WORD --- */
+function bacaRekod() { try { return JSON.parse(localStorage.getItem(kunci('rekod'))) || []; } catch { return []; } }
+function kumpulRPH() {
+  return {
+    id: document.getElementById('edit-rph-id').value || String(Date.now()),
+    minggu: document.getElementById('rph-minggu').value,
+    tarikh: document.getElementById('rph-tarikh').value,
+    hari: document.getElementById('rph-hari').value,
+    kelas: document.getElementById('rph-kelas').value,
+    masa: document.getElementById('rph-masa').value,
+    hadir: document.getElementById('rph-hadir').value,
+    jumlah: document.getElementById('rph-jumlah').value,
+    bidang: document.getElementById('rph-bidang').value,
+    unit: document.getElementById('rph-unit').value,
+    tajuk: document.getElementById('rph-tajuk').value,
+    sk: document.getElementById('rph-sk').value,
+    sp: document.getElementById('rph-sp').value,
+    permulaan: document.getElementById('akt-permulaan').value,
+    induksi: [...chipData.induksi],
+    akt15: document.getElementById('akt-15').value,
+    aktiviti25: [...chipData.aktiviti25],
+    penutup: document.getElementById('akt-penutup').value,
+    refYa: document.getElementById('rph-ref-ya').value,
+    refTidak: document.getElementById('rph-ref-tidak').value,
+    catatan: document.getElementById('rph-catatan').value,
+    tidakHadir: document.getElementById('rph-tidak-hadir').value
+  };
+}
+function simpanRPH() {
+  const d = kumpulRPH(), arr = bacaRekod();
+  const i = arr.findIndex(x => x.id === d.id);
+  if (i >= 0) arr[i] = d; else arr.unshift(d);
+  localStorage.setItem(kunci('rekod'), JSON.stringify(arr));
+  document.getElementById('edit-rph-id').value = d.id;
+  hantarKeCloud();
+  toast('RPH berjaya disimpan!');
+}
+function kosongkanBorang() {
+  document.getElementById('edit-rph-id').value = '';
+  ['rph-bidang','rph-unit','rph-tajuk','rph-sk','rph-sp','rph-catatan','rph-tidak-hadir'].forEach(id => document.getElementById(id).value = '');
+  chipData.induksi = []; chipData.aktiviti25 = []; renderChips('induksi'); renderChips('aktiviti25');
+}
+function editRPH(id) {
+  const r = bacaRekod().find(x => x.id === id); if (!r) return;
+  document.getElementById('edit-rph-id').value = r.id;
+  document.getElementById('rph-minggu').value = r.minggu;
+  document.getElementById('rph-tarikh').value = r.tarikh;
+  document.getElementById('rph-hari').value = r.hari;
+  document.getElementById('rph-kelas').value = r.kelas;
+  document.getElementById('rph-masa').value = r.masa;
+  document.getElementById('rph-hadir').value = r.hadir;
+  document.getElementById('rph-jumlah').value = r.jumlah;
+  document.getElementById('rph-bidang').value = r.bidang;
+  document.getElementById('rph-unit').value = r.unit;
+  document.getElementById('rph-tajuk').value = r.tajuk;
+  document.getElementById('rph-sk').value = r.sk;
+  document.getElementById('rph-sp').value = r.sp;
+  document.getElementById('akt-permulaan').value = r.permulaan || '';
+  document.getElementById('akt-15').value = r.akt15 || '';
+  document.getElementById('akt-penutup').value = r.penutup || '';
+  chipData.induksi = r.induksi || []; chipData.aktiviti25 = r.aktiviti25 || [];
+  renderChips('induksi'); renderChips('aktiviti25');
+  document.getElementById('rph-ref-ya').value = r.refYa;
+  document.getElementById('rph-catatan').value = r.catatan;
+  document.getElementById('rph-tidak-hadir').value = r.tidakHadir;
+  autoSyncRefleksi();
+  bukaTab('rph', document.querySelector('.tab-btn'));
+}
+function padamRPH(id) {
+  bukaModalSah('Padam rekod RPH ini?', () => {
+    localStorage.setItem(kunci('rekod'), JSON.stringify(bacaRekod().filter(x => x.id !== id)));
+    hantarKeCloud(); paparSenaraiRPH(); toast('Dipadam.');
+  });
+}
+function paparSenaraiRPH() {
+  const arr = bacaRekod(), tapis = document.getElementById('tapis-minggu');
+  const uniq = [...new Set(arr.map(x => x.minggu))].sort((a,b) => a - b);
+  const cur = tapis.value;
+  tapis.innerHTML = '<option value="semua">Semua Minggu</option>' + uniq.map(m => `<option value="${m}">Minggu ${m}</option>`).join('');
+  if (uniq.includes(cur)) tapis.value = cur;
+  const list = tapis.value === 'semua' ? arr : arr.filter(x => String(x.minggu) === tapis.value);
+  document.getElementById('senarai-rekod-rph').innerHTML = list.map(r => `
+    <div style="display:flex; justify-content:space-between; align-items:center; border:1px solid var(--border-gold); border-right:4px solid var(--maroon); border-radius:10px; padding:10px 14px; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+      <div><strong>Minggu ${r.minggu}</strong> — ${r.tarikh} (${r.hari}) | <strong>${r.kelas}</strong> | ${r.masa}<div class="jawi" style="color:var(--maroon);">${r.bidang} | ${r.tajuk}</div></div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-outline" onclick="editRPH('${r.id}')">✏️ Edit</button>
+        <button class="btn btn-danger" onclick="padamRPH('${r.id}')">🗑️</button>
+      </div>
+    </div>`).join('') || '<p style="color:var(--text-muted)">Tiada rekod RPH.</p>';
+}
+function janaHtmlRPH(r) {
+  const logo = localStorage.getItem(kunci('logo'));
+  const logoTag = logo ? `<img src="${logo}" style="max-height:42px; vertical-align:middle; margin-left:8px;" />` : '';
+  return `<table dir="rtl" border="1" cellpadding="6" cellspacing="0" style="width:100%; border-collapse:collapse; font-family:'Amiri',serif; text-align:right; margin-bottom:20px;">
+    <tr><th colspan="6" style="background:#4A0E1B; color:#E2C275; font-size:15pt; text-align:center;">${logoTag} رانچڠن ڤڠاجرن هارين</th></tr>
+    <tr><td style="background:#F1E9DC;"><b>ميڠݢو</b></td><td>${r.minggu}</td><td style="background:#F1E9DC;"><b>تاريخ</b></td><td>${r.tarikh}</td><td style="background:#F1E9DC;"><b>هاري</b></td><td>${r.hari}</td></tr>
+    <tr><td style="background:#F1E9DC;"><b>تيغكتن</b></td><td>${r.kelas}</td><td style="background:#F1E9DC;"><b>ماس</b></td><td>${r.masa}</td><td style="background:#F1E9DC;"><b>جملة فلاجر</b></td><td>${r.hadir}/${r.jumlah}</td></tr>
+    <tr><td style="background:#F1E9DC;"><b>بيدڠ / تاجوق</b></td><td colspan="5">${r.bidang} — ${r.unit} — <b>${r.tajuk}</b></td></tr>
+    <tr><td style="background:#F1E9DC;"><b>ستندرد كاندوڠن</b></td><td colspan="5">${(r.sk||'').replace(/\n/g,'<br>')}</td></tr>
+    <tr><td style="background:#F1E9DC;"><b>ستندرد فمبلاجرن</b></td><td colspan="5">${(r.sp||'').replace(/\n/g,'<br>')}</td></tr>
+    <tr><td style="background:#F1E9DC;"><b>اكتيؤتي</b></td><td colspan="5">
+      <table dir="rtl" border="1" cellpadding="4" cellspacing="0" style="width:100%; border-collapse:collapse;">
+        <tr><td style="width:22%;"><b>٥ مينيت (ڤرمولاءن)</b></td><td>${(r.permulaan||'').replace(/\n/g,'<br>')}</td></tr>
+        <tr><td><b>٥ مينيت (سيت ايندوکسي)</b></td><td>${(r.induksi||[]).join('<br>')}</td></tr>
+        <tr><td><b>١٥ مينيت</b></td><td>${(r.akt15||'').replace(/\n/g,'<br>')}</td></tr>
+        <tr><td><b>٢٥ مينيت (اکتيۏيتي)</b></td><td>${(r.aktiviti25||[]).join('<br>')}</td></tr>
+        <tr><td><b>١٠ مينيت (ڤنوتوڤ)</b></td><td>${(r.penutup||'').replace(/\n/g,'<br>')}</td></tr>
+      </table>
+    </td></tr>
+    <tr><td style="background:#F1E9DC;"><b>ريفليكسي</b></td><td colspan="5" style="color:#1D5B9B; font-weight:bold;">
+      ${r.refYa}/${r.hadir} اورڠ موريد داڤت مڠواساءي اوبجيکتيف ڤمبلاجرن<br>
+      ${r.refTidak}/${r.hadir} اورڠ موريد تيدق داڤت مڠواساءي اوبجيکتيف ڤمبلاجرن<br>
+      چاتتن: ${(r.catatan||'').replace(/\n/g,'<br>')}
+    </td></tr>
+    <tr><td style="background:#F1E9DC;"><b>ڤلاجر يڠ تيدق حاضير</b></td><td colspan="5">${r.tidakHadir || '-'}</td></tr>
+  </table>`;
+}
+function bukaPratontonSemasa() {
+  document.getElementById('preview-kandungan').innerHTML = janaHtmlRPH(kumpulRPH());
+  document.getElementById('modal-preview').classList.add('show');
+}
+function muatTurunWord(html, nama) {
+  const doc = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body dir="rtl">${html}</body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff', doc], { type: 'application/msword' }));
+  a.download = nama; a.click();
+}
+function muatTurunSatuWord() { const r = kumpulRPH(); muatTurunWord(janaHtmlRPH(r), `RPH_M${r.minggu}_${r.kelas}.doc`); }
+function muatTurunMingguanWord() {
+  const t = document.getElementById('tapis-minggu').value;
+  const list = t === 'semua' ? bacaRekod() : bacaRekod().filter(x => String(x.minggu) === t);
+  if (!list.length) return toast('Tiada RPH.');
+  muatTurunWord(list.map(janaHtmlRPH).join('<br style="page-break-before:always;" />'), `RPH_Minggu_${t}.doc`);
+}
 
-    function bukaPratontonSemasa() {
-      paparPratontonObjek(kumpulDataBorang(), document.getElementById('edit-rph-id').value || null);
-    }
+function muatSemulaSemua() {
+  renderProfil();
+  paparLogo();
+  kemaskiniDropdownTakwim();
+  pilihMingguPadaBorang();
+  tukarTingkatanAktif();
+  renderChips('induksi');
+  renderChips('aktiviti25');
+  autoSyncRefleksi();
+  renderTimetable();
+  renderTakwim();
+  paparSenaraiRPH();
+  paparBank();
+  kemaskiniBadgeSync();
+}
 
-    function bukaPratontonRekod(id) {
-      const r = bacaRekod().find((item) => item.id === id);
-      if (r) paparPratontonObjek(r, id);
-    }
-
-    function muatTurunWordHtml(kandungan, namaFail) {
-      const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body dir="rtl">${kandungan}</body></html>`;
-      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = namaFail;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      paparToast(`Fail ${namaFail} berjaya dimuat turun!`);
-    }
-
-    function muatTurunSatuWord() {
-      const r = kumpulDataBorang();
-      muatTurunWordHtml(janaHtmlRPH(r), `RPH_M${r.minggu || '1'}_${(r.kelas || 'PAI').replace(/\s+/g, '_')}.doc`);
-    }
-
-    function muatTurunMingguanWord() {
-      const tapis = document.getElementById('tapis-minggu').value;
-      const rekod = bacaRekod();
-      const senarai = tapis === 'semua' ? rekod : rekod.filter((r) => String(r.minggu) === tapis);
-      if (!senarai.length) return paparToast('Tiada rekod RPH untuk dimuat turun.');
-      const html = senarai.map((r) => janaHtmlRPH(r)).join('<br style="page-break-before:always;" />');
-      muatTurunWordHtml(html, `RPH_Minggu_${tapis}.doc`);
-    }
-
-    // ==================== INISIALISASI ====================
-    window.onload = function () {
-      sediakanManifesPWA();
-      renderDropdownProfil();
-      muatSemulaSemuaDataProfil();
-    };
-
-    // ==================== PWA (PASANG SEBAGAI APP) ====================
-    let eventPasangPWA = null;
-
-    function sediakanManifesPWA() {
-      const ikonSvg = `data:image/svg+xml,${encodeURIComponent(
-        `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='#4A0E1B'/><rect x='14' y='14' width='164' height='164' rx='26' fill='none' stroke='#C5A059' stroke-width='6'/><text x='96' y='118' font-size='82' text-anchor='middle' fill='#E2C275'>🕌</text></svg>`
-      )}`;
-      const manifestObj = {
-        name: 'e-RPH Pendidikan Islam (جاوي)',
-        short_name: 'e-RPH Jawi',
-        start_url: '.',
-        display: 'standalone',
-        background_color: '#FAF6F0',
-        theme_color: '#4A0E1B',
-        icons: [
-          { src: ikonSvg, sizes: '192x192', type: 'image/svg+xml' },
-          { src: ikonSvg, sizes: '512x512', type: 'image/svg+xml' }
-        ]
-      };
-      try {
-        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-        document.getElementById('pwa-manifest-link').href = URL.createObjectURL(blob);
-      } catch (e) {}
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      eventPasangPWA = e;
-    });
-
-    function pasangSebagaiApp() {
-      if (eventPasangPWA) {
-        eventPasangPWA.prompt();
-        eventPasangPWA.userChoice.then(() => { eventPasangPWA = null; });
-      } else {
-        bukaModalIdPeribadi();
-        paparToast('Gunakan menu pelayar "Add to Home Screen" untuk pasang sebagai app.');
-      }
-    }
-
-    function bukaModalIdPeribadi() {
-      const uid = window.__erphUserId || dapatkanProfilAktifId();
-      document.getElementById('papar-uid-penuh').value = uid;
-      document.getElementById('modal-id-peribadi').classList.add('show');
-    }
-
-    function salinUidPeribadi() {
-      const input = document.getElementById('papar-uid-penuh');
-      input.select();
-      try {
-        document.execCommand('copy');
-        paparToast('ID Pengguna peribadi berjaya disalin!');
-      } catch (e) {
-        paparToast('Sila salin ID secara manual.');
-      }
-    }
-  </script>
-
-  <!-- ==================== PENYEGERAKAN AWAN PERIBADI (PELBAGAI GAJET) ==================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const badgeAwan = document.getElementById('status-awan');
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-
-    async function mulakanAwan() {
-      if (typeof __firebase_config === 'undefined') {
-        if (badgeAwan) badgeAwan.textContent = '💾 Mod Peranti (Backup JSON)';
-        return;
-      }
-
-      try {
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        // Log masuk dahulu sebelum sebarang operasi data
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        const user = auth.currentUser;
-        if (!user) return;
-        window.__erphUserId = user.uid;
-
-        const dokPeribadi = doc(db, 'artifacts', appId, 'users', user.uid, 'erph_data', 'utama');
-        if (badgeAwan) badgeAwan.textContent = '☁️ Awan Peribadi Aktif';
-
-        // Dengar perubahan secara langsung (Telefon <-> Laptop)
-        let sedangMuatDariAwan = false;
-        onSnapshot(
-          dokPeribadi,
-          (snap) => {
-            if (!snap.exists()) return;
-            const d = snap.data();
-            sedangMuatDariAwan = true;
-            try {
-              if (d.rekodJson) localStorage.setItem(kunciProfil('rekod'), d.rekodJson);
-              if (d.jadualJson) localStorage.setItem(kunciProfil('jadual'), d.jadualJson);
-              if (d.bankJson) localStorage.setItem(kunciProfil('bank'), d.bankJson);
-              if (d.takwimJson) localStorage.setItem(kunciProfil('takwim'), d.takwimJson);
-              if (typeof d.logoData === 'string') localStorage.setItem(kunciProfil('logo'), d.logoData);
-              muatSemulaSemuaDataProfil();
-            } finally {
-              sedangMuatDariAwan = false;
-            }
-          },
-          (err) => {
-            console.error('Ralat segerak awan:', err);
-            if (badgeAwan) badgeAwan.textContent = '⚠️ Awan Luar Talian';
-          }
-        );
-
-        // Simpan perubahan ke awan setiap kali data tempatan berubah
-        window.segerakKeAwan = async function () {
-          if (sedangMuatDariAwan || !auth.currentUser) return;
-          try {
-            await setDoc(dokPeribadi, {
-              rekodJson: localStorage.getItem(kunciProfil('rekod')) || '[]',
-              jadualJson: localStorage.getItem(kunciProfil('jadual')) || '[]',
-              bankJson: localStorage.getItem(kunciProfil('bank')) || '',
-              takwimJson: localStorage.getItem(kunciProfil('takwim')) || '',
-              logoData: localStorage.getItem(kunciProfil('logo')) || '',
-              dikemaskini: new Date().toISOString()
-            });
-            if (badgeAwan) badgeAwan.textContent = '☁️ Disimpan ke Awan';
-          } catch (e) {
-            console.error('Gagal simpan ke awan:', e);
-          }
-        };
-
-        // Sambungkan fungsi simpan sedia ada ke penyegerakan awan
-        const balut = (namaFn) => {
-          const asal = window[namaFn];
-          if (typeof asal === 'function') {
-            window[namaFn] = function (...args) {
-              const res = asal.apply(this, args);
-              if (window.segerakKeAwan) window.segerakKeAwan();
-              return res;
-            };
-          }
-        };
-        ['simpanRPH', 'simpanJadual', 'simpanBank', 'simpanTakwim', 'muatNaikLogo', 'buangLogo', 'importBackupJSON'].forEach(balut);
-      } catch (err) {
-        console.error('Ralat inisialisasi awan:', err);
-        if (badgeAwan) badgeAwan.textContent = '💾 Mod Peranti';
-      }
-    }
-
-    mulakanAwan();
-  </script>
+window.onload = function () {
+  muatSemulaSemua();
+  dengarCloudSync();
+};
+</script>
 </body>
 </html>
