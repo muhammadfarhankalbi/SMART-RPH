@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SMART e-RPH Pendidikan Islam (جاوي)</title>
   <meta name="theme-color" content="#6B1628" />
+
+  <!-- PWA: Sokongan Install di Android, iPhone/iPad & Laptop -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SMART e-RPH" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='36' fill='%236B1628'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='serif' font-weight='bold' font-size='54' fill='%23E2C275'>RPH</text></svg>" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -572,6 +580,9 @@ const FIREBASE_CONFIG = {
 
 let db = null;
 let firebaseAktif = false;
+let sedangTerimaCloud = false;
+let refSyncAktif = null;
+
 try {
   if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL) {
     firebase.initializeApp(FIREBASE_CONFIG);
@@ -587,6 +598,8 @@ const K_SYNC_CODE = 'smart_rph_sync_code';
 
 function idProfil() { return localStorage.getItem(K_PROFIL_AKTIF) || 'utama'; }
 function kunci(jenis) { return `smart_rph_${idProfil()}_${jenis}`; }
+function masaTempatan() { return Number(localStorage.getItem(kunci('updatedAt')) || '0'); }
+function tandakanMasaTempatan(ts) { localStorage.setItem(kunci('updatedAt'), String(ts || Date.now())); }
 
 function bacaSenaraiProfil() {
   try { return JSON.parse(localStorage.getItem(K_PROFIL_LIST)) || [{ id: 'utama', nama: 'Guru Utama (Saya)' }]; }
@@ -626,7 +639,7 @@ function sahkanPadamProfil() {
   });
 }
 
-/* --- AUTO-SYNC FIREBASE --- */
+/* --- AUTO-SYNC FIREBASE (ANTI-HILANG & CAP MASA) --- */
 function bukaModalSync() {
   document.getElementById('input-kod-sync').value = localStorage.getItem(K_SYNC_CODE) || '';
   document.getElementById('modal-sync').classList.add('show');
@@ -641,8 +654,16 @@ function simpanKodSync() {
     return;
   }
   dengarCloudSync();
-  hantarKeCloud();
-  toast('Auto-Sync diaktifkan!');
+  // Semak dahulu sama ada data di cloud sudah wujud supaya tidak tertimpa data kosong
+  db.ref('users/' + kod).once('value').then(snap => {
+    const cloud = snap.val();
+    const tsCloud = cloud && cloud.updatedAt ? Number(cloud.updatedAt) : 0;
+    const tsLokal = masaTempatan();
+    if (!cloud || tsLokal > tsCloud) {
+      hantarKeCloud();
+    }
+    toast('Auto-Sync diaktifkan!');
+  }).catch(() => toast('Gagal menyambung ke Firebase.'));
 }
 function kemaskiniBadgeSync() {
   const b = document.getElementById('status-sync');
@@ -656,33 +677,51 @@ function kemaskiniBadgeSync() {
   }
 }
 function hantarKeCloud() {
-  if (!firebaseAktif) return;
+  if (!firebaseAktif || sedangTerimaCloud) return;
   const kod = localStorage.getItem(K_SYNC_CODE);
   if (!kod) return;
+  const ts = Date.now();
+  tandakanMasaTempatan(ts);
   const payload = {
     rekod: bacaRekod(),
     bank: bacaBank(),
     jadual: bacaJadual(),
     takwim: bacaTakwim(),
     logo: localStorage.getItem(kunci('logo')) || '',
-    updatedAt: Date.now()
+    updatedAt: ts
   };
-  db.ref('users/' + kod).set(payload).catch(console.error);
+  db.ref('users/' + kod).update(payload).catch(console.error);
 }
 function dengarCloudSync() {
   if (!firebaseAktif) return;
   const kod = localStorage.getItem(K_SYNC_CODE);
   if (!kod) return;
+  if (refSyncAktif) {
+    refSyncAktif.off();
+    refSyncAktif = null;
+  }
   kemaskiniBadgeSync();
-  db.ref('users/' + kod).on('value', snap => {
+  refSyncAktif = db.ref('users/' + kod);
+  refSyncAktif.on('value', snap => {
     const d = snap.val();
     if (!d) return;
-    if (d.rekod) localStorage.setItem(kunci('rekod'), JSON.stringify(d.rekod));
-    if (d.bank) localStorage.setItem(kunci('bank'), JSON.stringify(d.bank));
-    if (d.jadual) localStorage.setItem(kunci('jadual'), JSON.stringify(d.jadual));
-    if (d.takwim) localStorage.setItem(kunci('takwim'), JSON.stringify(d.takwim));
-    if (typeof d.logo === 'string') localStorage.setItem(kunci('logo'), d.logo);
-    muatSemulaSemua();
+    const tsCloud = Number(d.updatedAt || '0');
+    const tsLokal = masaTempatan();
+    // Hanya terima jika data di Cloud lebih baharu atau sama (untuk peranti baru)
+    if (tsCloud > 0 && tsCloud >= tsLokal) {
+      sedangTerimaCloud = true;
+      try {
+        if (d.rekod) localStorage.setItem(kunci('rekod'), JSON.stringify(d.rekod));
+        if (d.bank) localStorage.setItem(kunci('bank'), JSON.stringify(d.bank));
+        if (d.jadual) localStorage.setItem(kunci('jadual'), JSON.stringify(d.jadual));
+        if (d.takwim) localStorage.setItem(kunci('takwim'), JSON.stringify(d.takwim));
+        if (typeof d.logo === 'string') localStorage.setItem(kunci('logo'), d.logo);
+        tandakanMasaTempatan(tsCloud);
+        muatSemulaSemua();
+      } finally {
+        sedangTerimaCloud = false;
+      }
+    }
   });
 }
 
@@ -708,6 +747,7 @@ function importJSON(e) {
       if (d.jadual) localStorage.setItem(kunci('jadual'), JSON.stringify(d.jadual));
       if (d.takwim) localStorage.setItem(kunci('takwim'), JSON.stringify(d.takwim));
       if (d.logo) localStorage.setItem(kunci('logo'), d.logo);
+      tandakanMasaTempatan();
       muatSemulaSemua(); hantarKeCloud();
       toast('Data berjaya dipulihkan!');
     } catch { toast('Fail sandaran tidak sah.'); }
@@ -805,7 +845,10 @@ function bacaBank() {
     return b;
   } catch { return lalai; }
 }
-function simpanBank(b) { localStorage.setItem(kunci('bank'), JSON.stringify(b)); hantarKeCloud(); }
+function simpanBank(b) {
+  localStorage.setItem(kunci('bank'), JSON.stringify(b));
+  hantarKeCloud();
+}
 function isiDD(id, arr, label) {
   const s = document.getElementById(id); if (!s) return;
   const senarai = Array.isArray(arr) ? arr : [];
@@ -848,7 +891,7 @@ function simpanModalTambah() {
     if (!Array.isArray(b[tk][katModal])) b[tk][katModal] = [];
     b[tk][katModal].push(...baris);
   }
-  simpanBank(b); tukarTingkatanAktif(); tutupModal('modal-tambah'); toast(`${baris.length} item ditambah!`);
+  simpanBank(b); tukarTingkatanAktif(); tutupModal('modal-tambah'); toast(`${baris.length} item ditambah & diselaraskan!`);
 }
 function padamDariDropdown(kat, idSel) {
   const val = document.getElementById(idSel).value; if (!val) return toast('Pilih item dahulu.');
@@ -873,7 +916,7 @@ function tambahBankDariTab() {
   if (!baris.length) return;
   const b = bacaBank();
   if (GLOBAL_KAT.includes(kat)) b.global[kat].push(...baris); else b[tk][kat].push(...baris);
-  simpanBank(b); document.getElementById('bank-input').value = ''; paparBank(); tukarTingkatanAktif(); toast('Ditambah!');
+  simpanBank(b); document.getElementById('bank-input').value = ''; paparBank(); tukarTingkatanAktif(); toast('Ditambah & diselaraskan!');
 }
 function padamBankIdx(i) {
   const tk = document.getElementById('bank-tk').value, kat = document.getElementById('bank-kat').value;
@@ -1198,6 +1241,12 @@ window.onload = function () {
   muatSemulaSemua();
   dengarCloudSync();
 };
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
