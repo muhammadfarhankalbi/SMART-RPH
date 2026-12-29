@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SMART e-RPH Pendidikan Islam (جاوي)</title>
+  <title>SMART e-RPH (Pendidikan Islam &amp; Pendidikan Moral)</title>
   <meta name="theme-color" content="#6B1628" />
 
   <!-- PWA: Sokongan Install di Android, iPhone/iPad & Laptop -->
@@ -36,6 +36,8 @@
       --blue-ref: #1D5B9B;
       --danger: #B42318;
       --success: #067647;
+      --moral: #1B4F72;
+      --moral-dark: #154360;
     }
 
     * { box-sizing: border-box; }
@@ -51,6 +53,7 @@
       line-height: 1.5;
     }
     .jawi { font-family: 'Noto Naskh Arabic', 'Amiri', serif; direction: rtl; text-align: right; line-height: 1.9; }
+    .ltr { direction: ltr; text-align: left; font-family: 'Plus Jakarta Sans', sans-serif; }
     .biru { color: var(--blue-ref) !important; font-weight: 600; }
 
     /* Header & Multi-user Bar */
@@ -84,6 +87,18 @@
     }
     .sync-badge.online { background: #ECFDF3; color: var(--success); border-color: #ABEFC6; }
 
+    /* Subject Switcher */
+    .subject-switch {
+      display: inline-flex; background: var(--cream-dark); border: 1px solid var(--border-gold);
+      border-radius: 10px; padding: 4px; gap: 4px; margin-bottom: 14px;
+    }
+    .subj-btn {
+      border: none; background: transparent; padding: 7px 14px; border-radius: 7px;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer; color: var(--text-dark); font-family: inherit;
+    }
+    .subj-btn.active-pai { background: var(--maroon); color: var(--gold-light); }
+    .subj-btn.active-pm { background: var(--moral); color: #fff; }
+
     .container { max-width: 1200px; margin: 16px auto 40px; padding: 0 14px; }
     .panel { display: none; }
     .panel.active { display: block; }
@@ -92,6 +107,7 @@
 
     .btn { display: inline-flex; align-items: center; gap: 5px; border: none; border-radius: 8px; padding: 7px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer; font-family: inherit; text-decoration: none; }
     .btn-primary { background: linear-gradient(135deg, var(--maroon), var(--maroon-dark)); color: var(--gold-light); border: 1px solid var(--gold); }
+    .btn-moral { background: linear-gradient(135deg, var(--moral), var(--moral-dark)); color: #fff; border: 1px solid #85C1E9; }
     .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: var(--maroon-dark); }
     .btn-outline { background: #fff; color: var(--maroon); border: 1px solid var(--maroon); }
     .btn-danger { background: #FEF3F2; color: var(--danger); border: 1px solid #FECDCA; }
@@ -114,9 +130,10 @@
       background: #fff; border: 1px solid var(--gold); border-right: 4px solid var(--maroon);
       border-radius: 8px; padding: 6px 10px; direction: rtl;
     }
-    .chip-box span { flex: 1; font-family: 'Noto Naskh Arabic', serif; font-size: 1rem; }
+    .chip-box.ltr-chip { direction: ltr; border-right: 1px solid #85C1E9; border-left: 4px solid var(--moral); border-color: #AED6F1; }
+    .chip-box span { flex: 1; font-size: 0.96rem; }
 
-    /* Official RPH Table */
+    /* Official RPH Table - PAI */
     .rph-table { width: 100%; border-collapse: collapse; direction: rtl; background: #fff; border: 2px solid var(--maroon-dark); }
     .rph-table th, .rph-table td { border: 1px solid var(--maroon); padding: 8px 10px; vertical-align: top; text-align: right; }
     .rph-table .sub-header { background: var(--cream-dark); color: var(--maroon-dark); font-weight: 700; font-family: 'Noto Naskh Arabic', serif; font-size: 0.96rem; }
@@ -124,8 +141,20 @@
       background: linear-gradient(90deg, var(--maroon-dark), var(--maroon), var(--maroon-dark));
       color: var(--gold-light); text-align: center !important; font-family: 'Noto Naskh Arabic', serif; font-size: 1.4rem; padding: 10px;
     }
+
+    /* Official RPH Table - Moral */
+    .rph-table-pm { width: 100%; border-collapse: collapse; direction: ltr; background: #fff; border: 2px solid var(--moral-dark); }
+    .rph-table-pm th, .rph-table-pm td { border: 1px solid var(--moral); padding: 8px 10px; vertical-align: top; text-align: left; }
+    .rph-table-pm .sub-header-pm { background: #EBF5FB; color: var(--moral-dark); font-weight: 700; font-size: 0.88rem; }
+    .rph-title-banner-pm {
+      background: linear-gradient(90deg, var(--moral-dark), var(--moral), var(--moral-dark));
+      color: #fff; text-align: center !important; font-size: 1.2rem; font-weight: 700; padding: 10px; letter-spacing: 0.5px;
+    }
+
     .akt-stage { background: var(--cream); border: 1px solid var(--border-gold); border-radius: 8px; padding: 8px; margin-bottom: 8px; }
-    .akt-stage-head { font-family: 'Noto Naskh Arabic', serif; font-weight: 700; color: var(--maroon-dark); margin-bottom: 6px; font-size: 0.96rem; }
+    .akt-stage.pm-stage { background: #F4F9FD; border-color: #AED6F1; }
+    .akt-stage-head { font-weight: 700; color: var(--maroon-dark); margin-bottom: 6px; font-size: 0.92rem; }
+    .akt-stage.pm-stage .akt-stage-head { color: var(--moral-dark); }
 
     /* Timetable Grid */
     .table-wrap { overflow-x: auto; }
@@ -137,18 +166,23 @@
       background: #FDF6F7; border: 1px solid var(--maroon); border-left: 4px solid var(--maroon);
       border-radius: 6px; padding: 6px; text-align: center;
     }
+    .tt-block.pm { background: #EBF5FB; border-color: var(--moral); border-left-color: var(--moral); }
     .tt-block.siap { background: #ECFDF3; border-color: var(--success); border-left-color: var(--success); }
+
+    .badge-subjek { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; margin-right: 6px; }
+    .badge-pai { background: #FDF2F4; color: var(--maroon); border: 1px solid var(--maroon); }
+    .badge-pm { background: #EBF5FB; color: var(--moral-dark); border: 1px solid var(--moral); }
 
     /* Modal & Toast */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(43,24,28,0.6); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 14px; }
     .modal-backdrop.show { display: flex; }
-    .modal-box { background: #fff; border: 2px solid var(--gold); border-radius: 14px; max-width: 760px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px; box-shadow: 0 14px 36px rgba(0,0,0,0.3); }
+    .modal-box { background: #fff; border: 2px solid var(--gold); border-radius: 14px; max-width: 820px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px; box-shadow: 0 14px 36px rgba(0,0,0,0.3); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--maroon-dark); color: var(--gold-light); border: 1px solid var(--gold); padding: 9px 18px; border-radius: 999px; font-size: 0.84rem; z-index: 10000; display: none; }
     .toast.show { display: block; }
 
     @media print {
-      .header, .user-bar, .no-print, .nav-tabs, .control-bar, .toast, .modal-backdrop { display: none !important; }
+      .header, .user-bar, .no-print, .nav-tabs, .control-bar, .toast, .modal-backdrop, .subject-switch { display: none !important; }
       body { background: #fff !important; }
       .card { border: none; box-shadow: none; padding: 0; }
     }
@@ -159,8 +193,8 @@
 <header class="header">
   <div class="header-inner">
     <div class="brand">
-      <h1>e-RPH Pendidikan Islam (جاوي)</h1>
-      <p>Sistem RPH, Jadual Waktu &amp; Takwim Mingguan Interaktif</p>
+      <h1>SMART e-RPH</h1>
+      <p>Sistem RPH Pendidikan Islam (جاوي) &amp; Pendidikan Moral</p>
     </div>
     <nav class="nav-tabs">
       <button class="tab-btn active" onclick="bukaTab('rph', this)">📝 Bina RPH</button>
@@ -196,13 +230,16 @@
   <!-- PANEL 1: BINA RPH -->
   <section id="panel-rph" class="panel active">
     <div class="card">
-      <div class="card-title">
-        <span>Borang RPH Rasmi (Templat Jawi)</span>
-        <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div class="subject-switch">
+          <button type="button" id="btn-subj-pai" class="subj-btn active-pai" onclick="tukarSubjek('pai')">🕌 Pendidikan Islam (جاوي)</button>
+          <button type="button" id="btn-subj-pm" class="subj-btn" onclick="tukarSubjek('pm')">🤝 Pendidikan Moral</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;">
           <button class="btn btn-outline" onclick="kosongkanBorang()">🔄 Baharu</button>
           <button class="btn btn-outline" onclick="bukaPratontonSemasa()">👁️ Pratonton</button>
           <button class="btn btn-gold" onclick="muatTurunSatuWord()">📄 Word</button>
-          <button class="btn btn-primary" onclick="simpanRPH()">💾 Simpan RPH</button>
+          <button class="btn btn-primary" id="btn-simpan-utama" onclick="simpanRPH()">💾 Simpan RPH</button>
         </div>
       </div>
 
@@ -231,170 +268,333 @@
       </div>
 
       <input type="hidden" id="edit-rph-id" value="" />
-      <table class="rph-table">
-        <tr>
-          <th colspan="6" class="rph-title-banner">
-            <div style="display:flex; align-items:center; justify-content:center; gap:12px;">
-              <img id="papar-logo-rph" src="" alt="" style="max-height:48px; display:none; border-radius:4px; background:#fff; padding:2px;" />
-              <span>رانچڠن ڤڠاجرن هارين</span>
-            </div>
-          </th>
-        </tr>
-        <tr>
-          <td class="sub-header" style="width:12%;">ميڠݢو</td>
-          <td style="width:20%;"><input type="number" id="rph-minggu" min="1" value="1" /></td>
-          <td class="sub-header" style="width:12%;">تاريخ</td>
-          <td style="width:23%;"><input type="text" id="rph-tarikh" placeholder="4.1.2027" /></td>
-          <td class="sub-header" style="width:12%;">هاري</td>
-          <td style="width:21%;">
-            <select id="rph-hari" class="jawi">
-              <option value="اثنين">اثنين (Isnin)</option>
-              <option value="ثلاث">ثلاث (Selasa)</option>
-              <option value="اربعاء">اربعاء (Rabu)</option>
-              <option value="خميس">خميس (Khamis)</option>
-              <option value="جمعة">جمعة (Jumaat)</option>
-            </select>
-          </td>
-        </tr>
-        <tr>
-          <td class="sub-header">تيغكتن</td>
-          <td><input type="text" id="rph-kelas" class="jawi" value="4E" /></td>
-          <td class="sub-header">ماس</td>
-          <td><input type="text" id="rph-masa" value="7:00 – 8:00" /></td>
-          <td class="sub-header">جملة فلاجر</td>
-          <td>
-            <div style="display:flex; align-items:center; gap:4px; direction:ltr;">
-              <input type="number" id="rph-hadir" value="23" min="0" oninput="autoSyncRefleksi()" style="text-align:center;" />
-              <span>/</span>
-              <input type="number" id="rph-jumlah" value="24" min="0" oninput="autoSyncRefleksi()" style="text-align:center;" />
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <td class="sub-header">بيدڠ / تاجوق</td>
-          <td colspan="5">
-            <div class="picker-row no-print">
-              <select id="dd-bidang" class="jawi" onchange="if(this.value) document.getElementById('rph-bidang').value=this.value"></select>
-              <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('bidang')">+</button>
-              <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('bidang','dd-bidang')">🗑️</button>
-            </div>
-            <div class="picker-row no-print">
-              <select id="dd-unit" class="jawi" onchange="if(this.value) document.getElementById('rph-unit').value=this.value"></select>
-              <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('unit')">+</button>
-              <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('unit','dd-unit')">🗑️</button>
-            </div>
-            <div class="picker-row no-print">
-              <select id="dd-tajuk" class="jawi" onchange="if(this.value) document.getElementById('rph-tajuk').value=this.value"></select>
-              <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('tajuk')">+</button>
-              <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('tajuk','dd-tajuk')">🗑️</button>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr 2fr; gap:6px; margin-top:4px;">
-              <input type="text" id="rph-bidang" class="jawi" placeholder="بيدڠ" />
-              <input type="text" id="rph-unit" class="jawi" placeholder="اونيت" />
-              <input type="text" id="rph-tajuk" class="jawi" placeholder="تاجوق" />
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <td class="sub-header">ستندرد كاندوڠن</td>
-          <td colspan="5">
-            <div class="picker-row no-print">
-              <select id="dd-sk" class="jawi" onchange="tambahTeksKe('rph-sk', this)"></select>
-              <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('sk')">+</button>
-              <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('sk','dd-sk')">🗑️</button>
-            </div>
-            <textarea id="rph-sk" rows="2" class="jawi" placeholder="ستندرد كاندوڠن..."></textarea>
-          </td>
-        </tr>
-        <tr>
-          <td class="sub-header">ستندرد فمبلاجرن / أوبجيكتيف</td>
-          <td colspan="5">
-            <div class="picker-row no-print">
-              <select id="dd-sp" class="jawi" onchange="tambahTeksKe('rph-sp', this)"></select>
-              <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('sp')">+</button>
-              <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('sp','dd-sp')">🗑️</button>
-            </div>
-            <textarea id="rph-sp" rows="3" class="jawi" placeholder="موريد بوليه:..."></textarea>
-          </td>
-        </tr>
-        <tr>
-          <td class="sub-header">اكتيؤتي<br><small style="font-weight:400;">(Global Semua Tingkatan)</small></td>
-          <td colspan="5">
-            <div class="akt-stage">
-              <div class="akt-stage-head">٥ مينيت (ڤرمولاءن)</div>
-              <textarea id="akt-permulaan" rows="2" class="jawi">ڤلاجر دان ڬورو ممباچ دعاء سبلوم ممولاکن کلس
-ڬورو مڠوروسکن کلس سبلوم مولا کلس</textarea>
-            </div>
-            <div class="akt-stage">
-              <div class="akt-stage-head">٥ مينيت (سيت ايندوکسي)</div>
-              <div class="picker-row no-print">
-                <select id="dd-induksi" class="jawi" onchange="tambahChip('induksi', this)"></select>
-                <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('induksi')">+</button>
-                <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('induksi','dd-induksi')">🗑️</button>
+
+      <!-- ==================== BORANG 1: PENDIDIKAN ISLAM (JAWI) ==================== -->
+      <div id="borang-pai">
+        <table class="rph-table">
+          <tr>
+            <th colspan="6" class="rph-title-banner">
+              <div style="display:flex; align-items:center; justify-content:center; gap:12px;">
+                <img class="papar-logo-rph" src="" alt="" style="max-height:48px; display:none; border-radius:4px; background:#fff; padding:2px;" />
+                <span>رانچڠن ڤڠاجرن هارين</span>
               </div>
-              <div id="chips-induksi" class="chips-container"></div>
-            </div>
-            <div class="akt-stage">
-              <div class="akt-stage-head">١٥ مينيت</div>
-              <textarea id="akt-15" rows="3" class="jawi">ڬورو مڽاتاکن اوبجيکتيف ڤمبلاجرن
+            </th>
+          </tr>
+          <tr>
+            <td class="sub-header" style="width:12%;">ميڠݢو</td>
+            <td style="width:20%;"><input type="number" id="rph-minggu" min="1" value="1" /></td>
+            <td class="sub-header" style="width:12%;">تاريخ</td>
+            <td style="width:23%;"><input type="text" id="rph-tarikh" placeholder="4.1.2027" /></td>
+            <td class="sub-header" style="width:12%;">هاري</td>
+            <td style="width:21%;">
+              <select id="rph-hari" class="jawi">
+                <option value="اثنين">اثنين (Isnin)</option>
+                <option value="ثلاث">ثلاث (Selasa)</option>
+                <option value="اربعاء">اربعاء (Rabu)</option>
+                <option value="خميس">خميس (Khamis)</option>
+                <option value="جمعة">جمعة (Jumaat)</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header">تيغكتن</td>
+            <td><input type="text" id="rph-kelas" class="jawi" value="4E" /></td>
+            <td class="sub-header">ماس</td>
+            <td><input type="text" id="rph-masa" value="7:00 – 8:00" /></td>
+            <td class="sub-header">جملة فلاجر</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:4px; direction:ltr;">
+                <input type="number" id="rph-hadir" value="23" min="0" oninput="autoSyncRefleksi()" style="text-align:center;" />
+                <span>/</span>
+                <input type="number" id="rph-jumlah" value="24" min="0" oninput="autoSyncRefleksi()" style="text-align:center;" />
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header">بيدڠ / تاجوق</td>
+            <td colspan="5">
+              <div class="picker-row no-print">
+                <select id="dd-bidang" class="jawi" onchange="if(this.value) document.getElementById('rph-bidang').value=this.value"></select>
+                <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('bidang')">+</button>
+                <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('bidang','dd-bidang')">🗑️</button>
+              </div>
+              <div class="picker-row no-print">
+                <select id="dd-unit" class="jawi" onchange="if(this.value) document.getElementById('rph-unit').value=this.value"></select>
+                <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('unit')">+</button>
+                <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('unit','dd-unit')">🗑️</button>
+              </div>
+              <div class="picker-row no-print">
+                <select id="dd-tajuk" class="jawi" onchange="if(this.value) document.getElementById('rph-tajuk').value=this.value"></select>
+                <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('tajuk')">+</button>
+                <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('tajuk','dd-tajuk')">🗑️</button>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr 2fr; gap:6px; margin-top:4px;">
+                <input type="text" id="rph-bidang" class="jawi" placeholder="بيدڠ" />
+                <input type="text" id="rph-unit" class="jawi" placeholder="اونيت" />
+                <input type="text" id="rph-tajuk" class="jawi" placeholder="تاجوق" />
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header">ستندرد كاندوڠن</td>
+            <td colspan="5">
+              <div class="picker-row no-print">
+                <select id="dd-sk" class="jawi" onchange="tambahTeksKe('rph-sk', this)"></select>
+                <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('sk')">+</button>
+                <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('sk','dd-sk')">🗑️</button>
+              </div>
+              <textarea id="rph-sk" rows="2" class="jawi" placeholder="ستندرد كاندوڠن..."></textarea>
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header">ستندرد فمبلاجرن / أوبجيكتيف</td>
+            <td colspan="5">
+              <div class="picker-row no-print">
+                <select id="dd-sp" class="jawi" onchange="tambahTeksKe('rph-sp', this)"></select>
+                <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('sp')">+</button>
+                <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('sp','dd-sp')">🗑️</button>
+              </div>
+              <textarea id="rph-sp" rows="3" class="jawi" placeholder="موريد بوليه:..."></textarea>
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header">اكتيؤتي<br><small style="font-weight:400;">(Global Semua Tingkatan)</small></td>
+            <td colspan="5">
+              <div class="akt-stage">
+                <div class="akt-stage-head">٥ مينيت (ڤرمولاءن)</div>
+                <textarea id="akt-permulaan" rows="2" class="jawi">ڤلاجر دان ڬورو ممباچ دعاء سبلوم ممولاکن کلس
+ڬورو مڠوروسکن کلس سبلوم مولا کلس</textarea>
+              </div>
+              <div class="akt-stage">
+                <div class="akt-stage-head">٥ مينيت (سيت ايندوکسي)</div>
+                <div class="picker-row no-print">
+                  <select id="dd-induksi" class="jawi" onchange="tambahChip('induksi', this)"></select>
+                  <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('induksi')">+</button>
+                  <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('induksi','dd-induksi')">🗑️</button>
+                </div>
+                <div id="chips-induksi" class="chips-container"></div>
+              </div>
+              <div class="akt-stage">
+                <div class="akt-stage-head">١٥ مينيت</div>
+                <textarea id="akt-15" rows="3" class="jawi">ڬورو مڽاتاکن اوبجيکتيف ڤمبلاجرن
 ڬورو ممبوات ڤنرڠن مڠناءي تاجوق ڤربينچڠن
 ڬورو ممبوک سيسي سوءال جواب</textarea>
-            </div>
-            <div class="akt-stage">
-              <div class="akt-stage-head">٢٥ مينيت (اکتيۏيتي)</div>
-              <div class="picker-row no-print">
-                <select id="dd-aktiviti25" class="jawi" onchange="tambahChip('aktiviti25', this)"></select>
-                <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('aktiviti25')">+</button>
-                <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('aktiviti25','dd-aktiviti25')">🗑️</button>
               </div>
-              <div id="chips-aktiviti25" class="chips-container"></div>
-            </div>
-            <div class="akt-stage">
-              <div class="akt-stage-head">١٠ مينيت (ڤنوتوڤ)</div>
-              <textarea id="akt-penutup" rows="2" class="jawi">ڬورو ممبوک سيسي سوءال جواب
+              <div class="akt-stage">
+                <div class="akt-stage-head">٢٥ مينيت (اکتيۏيتي)</div>
+                <div class="picker-row no-print">
+                  <select id="dd-aktiviti25" class="jawi" onchange="tambahChip('aktiviti25', this)"></select>
+                  <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('aktiviti25')">+</button>
+                  <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('aktiviti25','dd-aktiviti25')">🗑️</button>
+                </div>
+                <div id="chips-aktiviti25" class="chips-container"></div>
+              </div>
+              <div class="akt-stage">
+                <div class="akt-stage-head">١٠ مينيت (ڤنوتوڤ)</div>
+                <textarea id="akt-penutup" rows="2" class="jawi">ڬورو ممبوک سيسي سوءال جواب
 ڬورو دان موريد ممبوات روموسن ريڠکس</textarea>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <td class="sub-header">ريفليكسي</td>
-          <td colspan="5">
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span style="direction:ltr; display:inline-flex; align-items:center; gap:4px;">
-                  <input type="number" id="rph-ref-ya" value="19" min="0" oninput="kiraBakiRefleksi()" class="biru" style="width:65px; text-align:center;" />
-                  <strong class="biru">/</strong>
-                  <input type="number" id="rph-ref-j1" value="23" readonly class="biru" style="width:65px; text-align:center; background:#f0f6fc;" />
-                </span>
-                <span class="jawi biru">اورڠ موريد داڤت مڠواساءي اوبجيکتيف ڤمبلاجرن</span>
               </div>
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span style="direction:ltr; display:inline-flex; align-items:center; gap:4px;">
-                  <input type="number" id="rph-ref-tidak" value="4" min="0" readonly class="biru" style="width:65px; text-align:center; background:#f0f6fc;" />
-                  <strong class="biru">/</strong>
-                  <input type="number" id="rph-ref-j2" value="23" readonly class="biru" style="width:65px; text-align:center; background:#f0f6fc;" />
-                </span>
-                <span class="jawi biru">اورڠ موريد تيدق داڤت مڠواساءي اوبجيکتيف ڤمبلاجرن</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header">ريفليكسي</td>
+            <td colspan="5">
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span style="direction:ltr; display:inline-flex; align-items:center; gap:4px;">
+                    <input type="number" id="rph-ref-ya" value="19" min="0" oninput="kiraBakiRefleksi()" class="biru" style="width:65px; text-align:center;" />
+                    <strong class="biru">/</strong>
+                    <input type="number" id="rph-ref-j1" value="23" readonly class="biru" style="width:65px; text-align:center; background:#f0f6fc;" />
+                  </span>
+                  <span class="jawi biru">اورڠ موريد داڤت مڠواساءي اوبجيکتيف ڤمبلاجرن</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span style="direction:ltr; display:inline-flex; align-items:center; gap:4px;">
+                    <input type="number" id="rph-ref-tidak" value="4" min="0" readonly class="biru" style="width:65px; text-align:center; background:#f0f6fc;" />
+                    <strong class="biru">/</strong>
+                    <input type="number" id="rph-ref-j2" value="23" readonly class="biru" style="width:65px; text-align:center; background:#f0f6fc;" />
+                  </span>
+                  <span class="jawi biru">اورڠ موريد تيدق داڤت مڠواساءي اوبجيکتيف ڤمبلاجرن</span>
+                </div>
               </div>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <td class="sub-header">چاتتن</td>
-          <td colspan="5">
-            <div class="picker-row no-print">
-              <select id="dd-catatan" class="jawi" onchange="tambahTeksKe('rph-catatan', this)"></select>
-              <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('catatan')">+</button>
-              <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('catatan','dd-catatan')">🗑️</button>
-            </div>
-            <textarea id="rph-catatan" rows="2" class="jawi biru" placeholder="موريد دمينتا اونتوق منچاري معلومت..."></textarea>
-          </td>
-        </tr>
-        <tr>
-          <td class="sub-header">ڤلاجر يڠ تيدق حاضير</td>
-          <td colspan="5"><input type="text" id="rph-tidak-hadir" placeholder="Nama pelajar tidak hadir..." /></td>
-        </tr>
-      </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header">چاتتن</td>
+            <td colspan="5">
+              <div class="picker-row no-print">
+                <select id="dd-catatan" class="jawi" onchange="tambahTeksKe('rph-catatan', this)"></select>
+                <button type="button" class="btn btn-gold btn-icon" onclick="bukaModalTambah('catatan')">+</button>
+                <button type="button" class="btn btn-danger btn-icon" onclick="padamDariDropdown('catatan','dd-catatan')">🗑️</button>
+              </div>
+              <textarea id="rph-catatan" rows="2" class="jawi biru" placeholder="موريد دمينتا اونتوق منچاري معلومت..."></textarea>
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header">ڤلاجر يڠ تيدق حاضير</td>
+            <td colspan="5"><input type="text" id="rph-tidak-hadir" placeholder="Nama pelajar tidak hadir..." /></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- ==================== BORANG 2: PENDIDIKAN MORAL (RUMI / LTR) ==================== -->
+      <div id="borang-pm" style="display:none;">
+        <table class="rph-table-pm">
+          <tr>
+            <th colspan="6" class="rph-title-banner-pm">
+              <div style="display:flex; align-items:center; justify-content:center; gap:12px;">
+                <img class="papar-logo-rph" src="" alt="" style="max-height:44px; display:none; border-radius:4px; background:#fff; padding:2px;" />
+                <span>RANCANGAN PENGAJARAN HARIAN — PENDIDIKAN MORAL</span>
+              </div>
+            </th>
+          </tr>
+          <tr>
+            <td class="sub-header-pm" style="width:12%;">KELAS</td>
+            <td style="width:20%;"><input type="text" id="pm-kelas" value="1G" /></td>
+            <td class="sub-header-pm" style="width:12%;">TARIKH</td>
+            <td style="width:23%;"><input type="text" id="pm-tarikh" placeholder="19 JAN 2026" /></td>
+            <td class="sub-header-pm" style="width:12%;">HARI</td>
+            <td style="width:21%;">
+              <select id="pm-hari">
+                <option value="ISNIN">ISNIN</option>
+                <option value="SELASA">SELASA</option>
+                <option value="RABU">RABU</option>
+                <option value="KHAMIS">KHAMIS</option>
+                <option value="JUMAAT">JUMAAT</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header-pm">MINGGU</td>
+            <td><input type="number" id="pm-minggu" min="1" value="2" /></td>
+            <td class="sub-header-pm">MASA</td>
+            <td><input type="text" id="pm-masa" value="9:00 – 10:00" /></td>
+            <td class="sub-header-pm">KEHADIRAN</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <input type="number" id="pm-hadir" value="17" min="0" oninput="autoSyncRefleksiPM()" style="text-align:center;" />
+                <span>/</span>
+                <input type="number" id="pm-jumlah" value="17" min="0" oninput="autoSyncRefleksiPM()" style="text-align:center;" />
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header-pm">PERKARA (BIDANG)</td>
+            <td colspan="5">
+              <div class="picker-row no-print">
+                <select id="pm-dd-bidang" onchange="if(this.value) document.getElementById('pm-bidang').value=this.value"></select>
+              </div>
+              <input type="text" id="pm-bidang" placeholder="BIDANG 1: PENGENALAN MORAL" />
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header-pm">TOPIK (UNIT)</td>
+            <td colspan="5">
+              <div class="picker-row no-print">
+                <select id="pm-dd-unit" onchange="pilihUnitMoral(this.value)"></select>
+              </div>
+              <input type="text" id="pm-unit" placeholder="UNIT 1: KENALI MORAL" />
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header-pm">STANDARD KANDUNGAN</td>
+            <td colspan="5">
+              <div class="picker-row no-print">
+                <select id="pm-dd-sk" onchange="if(this.value) document.getElementById('pm-sk').value=this.value"></select>
+              </div>
+              <input type="text" id="pm-sk" placeholder="1.1 Konsep Moral" />
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header-pm">STANDARD PEMBELAJARAN</td>
+            <td colspan="5">
+              <div class="picker-row no-print">
+                <select id="pm-dd-sp" onchange="tambahTeksKe('pm-sp', this)"></select>
+              </div>
+              <textarea id="pm-sp" rows="4" placeholder="Pilih satu atau beberapa SP dari senarai di atas..."></textarea>
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header-pm">OBJEKTIF PEMBELAJARAN /<br>KRITERIA KEJAYAAN</td>
+            <td colspan="5">
+              <div style="margin-bottom:6px; font-weight:700; font-size:0.85rem;">Murid-murid dapat:</div>
+              <div class="akt-stage pm-stage">
+                <div class="akt-stage-head">Penaakulan Moral</div>
+                <textarea id="pm-obj-penaakulan" rows="2" placeholder="Menjelaskan maksud moral melalui contoh..."></textarea>
+              </div>
+              <div class="akt-stage pm-stage">
+                <div class="akt-stage-head">Emosi Moral</div>
+                <textarea id="pm-obj-emosi" rows="2" placeholder="Menceritakan perasaan apabila berkelakuan baik, benar dan patut..."></textarea>
+              </div>
+              <div class="akt-stage pm-stage">
+                <div class="akt-stage-head">Perlakuan Moral</div>
+                <textarea id="pm-obj-perlakuan" rows="2" placeholder="Menunjuk cara perlakuan baik, benar dan patut..."></textarea>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header-pm">AKTIVITI PdPc</td>
+            <td colspan="5">
+              <div class="akt-stage pm-stage">
+                <div class="akt-stage-head">5 minit (Pengurusan Kelas)</div>
+                <textarea id="pm-akt-5a" rows="1">Guru mengurus bilik darjah dan kehadiran murid.</textarea>
+              </div>
+              <div class="akt-stage pm-stage">
+                <div class="akt-stage-head">5 minit (Set Induksi)</div>
+                <div class="picker-row no-print">
+                  <select id="pm-dd-induksi" onchange="tambahChipPM('induksi', this)"></select>
+                </div>
+                <div id="pm-chips-induksi" class="chips-container"></div>
+              </div>
+              <div class="akt-stage pm-stage">
+                <div class="akt-stage-head">15 minit (Penerangan)</div>
+                <textarea id="pm-akt-15" rows="3">Guru menjelaskan objektif pembelajaran kepada murid.
+Perkongsian nilai universal.
+Perkongsian dan penerangan mengenai tajuk pembelajaran.</textarea>
+              </div>
+              <div class="akt-stage pm-stage">
+                <div class="akt-stage-head">5 minit (Soal Jawab)</div>
+                <textarea id="pm-akt-5b" rows="1">Guru membuka sesi soal jawab.</textarea>
+              </div>
+              <div class="akt-stage pm-stage">
+                <div class="akt-stage-head">20 minit (Aktiviti Murid)</div>
+                <div class="picker-row no-print">
+                  <select id="pm-dd-aktiviti20" onchange="tambahChipPM('aktiviti20', this)"></select>
+                </div>
+                <div id="pm-chips-aktiviti20" class="chips-container"></div>
+              </div>
+              <div class="akt-stage pm-stage">
+                <div class="akt-stage-head">10 minit (Penutup)</div>
+                <textarea id="pm-akt-10" rows="2">Guru membuka sesi soal jawab.
+Guru dan murid membuat rumusan pembelajaran.</textarea>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header-pm">REFLEKSI</td>
+            <td colspan="5">
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <input type="number" id="pm-ref-ya" value="17" min="0" oninput="kiraBakiRefleksiPM()" class="biru" style="width:65px; text-align:center;" />
+                  <strong class="biru">/</strong>
+                  <input type="number" id="pm-ref-j1" value="17" readonly class="biru" style="width:65px; text-align:center; background:#f0f6fc;" />
+                  <span class="biru">orang murid menguasai objektif pembelajaran.</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <input type="number" id="pm-ref-tidak" value="0" min="0" readonly class="biru" style="width:65px; text-align:center; background:#f0f6fc;" />
+                  <strong class="biru">/</strong>
+                  <input type="number" id="pm-ref-j2" value="17" readonly class="biru" style="width:65px; text-align:center; background:#f0f6fc;" />
+                  <span class="biru">orang murid tidak menguasai objektif pembelajaran.</span>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="sub-header-pm">CATATAN</td>
+            <td colspan="5"><textarea id="pm-catatan" rows="2" class="biru" placeholder="Murid diminta untuk mencari dan melengkapkan 18 nilai universal..."></textarea></td>
+          </tr>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -405,7 +605,7 @@
         <span>Jadual Waktu (Timetable Grid) — Pautan Terus ke RPH</span>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <select id="jadual-pilih-minggu" onchange="renderTimetable()" style="width:auto;"></select>
-          <button class="btn btn-primary" onclick="bukaModalTambahKelas()">+ Tambah Kelas (Blok 1 Jam / 2 Masa)</button>
+          <button class="btn btn-primary" onclick="bukaModalTambahKelas()">+ Tambah Kelas</button>
         </div>
       </div>
       <div class="table-wrap">
@@ -433,12 +633,9 @@
   <section id="panel-takwim" class="panel">
     <div class="card">
       <div class="card-title">
-        <span>Takwim Minggu Persekolahan Tersuai (KPM / Sekolah)</span>
+        <span>Takwim Minggu Persekolahan Tersuai</span>
         <button class="btn btn-primary" onclick="tambahMingguTakwim()">+ Tambah Minggu Baharu</button>
       </div>
-      <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">
-        Tetapkan atau ubah <strong>nombor minggu</strong> dan <strong>tarikh mula (Isnin)</strong>. Klik ikon tong sampah untuk memadam minggu (akan keluar kotak pengesahan dengan butang <strong>Batal</strong> &amp; <strong>Ya, Padam</strong>).
-      </p>
       <div id="senarai-takwim"></div>
     </div>
   </section>
@@ -446,7 +643,7 @@
   <!-- PANEL 5: BANK DATA -->
   <section id="panel-bank" class="panel">
     <div class="card">
-      <div class="card-title"><span>Bank Data RPH (Tambah Pukal / Padam)</span></div>
+      <div class="card-title"><span>Bank Data RPH Pendidikan Islam (Tambah Pukal / Padam)</span></div>
       <div class="control-bar">
         <div class="control-group">
           <label>Tingkatan</label>
@@ -493,12 +690,12 @@
   </div>
 </div>
 
-<!-- MODAL KOD SYNC PERIBADI (FIREBASE) -->
+<!-- MODAL KOD SYNC PERIBADI -->
 <div class="modal-backdrop" id="modal-sync">
   <div class="modal-box" style="max-width:480px;">
-    <h3 style="margin:0 0 8px; color:var(--maroon);">🔑 Kod Sync Peribadi (Telefon ↔ Tablet ↔ Laptop)</h3>
+    <h3 style="margin:0 0 8px; color:var(--maroon);">🔑 Kod Sync Peribadi</h3>
     <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">
-      Masukkan <strong>Kod Rahsia Peribadi</strong> anda yang sama di telefon, tablet, dan laptop (contoh: <code>Farhan99</code>) supaya semua data diselaraskan secara automatik dan <strong>guru lain tidak boleh melihat data anda</strong>.
+      Masukkan <strong>Kod Rahsia Peribadi</strong> yang sama di telefon, tablet, dan laptop (contoh: <code>Farhan99</code>). Data diselaraskan dengan selamat menggunakan semakan cap masa.
     </p>
     <input type="text" id="input-kod-sync" placeholder="Contoh: Farhan99" />
     <div class="modal-actions">
@@ -526,14 +723,21 @@
     <h3 style="margin-top:0; color:var(--maroon);">Tambah Kelas ke Jadual Waktu</h3>
     <div style="display:grid; gap:10px;">
       <div>
+        <label style="font-size:0.8rem; font-weight:700;">Subjek</label>
+        <select id="mk-subjek">
+          <option value="pai">Pendidikan Islam (جاوي)</option>
+          <option value="pm">Pendidikan Moral</option>
+        </select>
+      </div>
+      <div>
         <label style="font-size:0.8rem; font-weight:700;">Hari</label>
         <select id="mk-hari">
           <option value="0">Isnin</option><option value="1">Selasa</option><option value="2">Rabu</option><option value="3">Khamis</option><option value="4">Jumaat</option>
         </select>
       </div>
       <div>
-        <label style="font-size:0.8rem; font-weight:700;">Nama Kelas &amp; Subjek</label>
-        <input type="text" id="mk-kelas" placeholder="Cth: 4E PAI" />
+        <label style="font-size:0.8rem; font-weight:700;">Nama Kelas</label>
+        <input type="text" id="mk-kelas" placeholder="Cth: 4E atau 1G" />
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div><label style="font-size:0.8rem; font-weight:700;">Masa Mula</label><select id="mk-mula"></select></div>
@@ -565,7 +769,154 @@
 
 <script>
 /* =========================================================
-   CONFIG FIREBASE ANDA (SUDAH DIMASUKKAN)
+   DATA RPT PENDIDIKAN MORAL TINGKATAN 1 (2026) - TERBINA
+========================================================= */
+const RPT_MORAL_T1 = [
+  { bidang: 'BIDANG 1: PENGENALAN MORAL', unit: 'UNIT 1: KENALI MORAL', sk: '1.1 Konsep moral', sp: [
+    '1.1.1 Menjelaskan maksud moral melalui contoh.',
+    '1.1.2 Membanding bezakan perlakuan baik, benar dan patut.',
+    '1.1.3 Menghuraikan kepentingan berkelakuan baik, benar dan patut.',
+    '1.1.4 Menceritakan perasaan apabila berkelakuan baik, benar dan patut.',
+    '1.1.5 Menunjuk cara perlakuan baik, benar dan patut.'
+  ]},
+  { bidang: 'BIDANG 1: PENGENALAN MORAL', unit: 'UNIT 2: INSAN BERMORAL PILIHAN HIDUP', sk: '1.2 Insan Bermoral', sp: [
+    '1.2.1 Menerangkan maksud insan bermoral.',
+    '1.2.2 Menjelaskan melalui contoh ciri insan bermoral.',
+    '1.2.3 Membuat kajian tentang kepentingan menjadi insan bermoral.',
+    '1.2.4 Menyedari keperluan menjadi insan bermoral.',
+    '1.2.5 Mengamalkan perlakuan insan bermoral dalam kehidupan masyarakat majmuk.'
+  ]},
+  { bidang: 'BIDANG 1: PENGENALAN MORAL', unit: 'UNIT 3: HIDUP BERMORAL PEMANGKIN KESEJAHTERAAN', sk: '1.3 Hidup Bermoral', sp: [
+    '1.3.1 Menyatakan kepentingan mempelajari moral.',
+    '1.3.2 Membanding bezakan cara hidup bermoral dan tidak bermoral.',
+    '1.3.3 Menghayati manfaat mempelajari moral dalam kehidupan.',
+    '1.3.4 Mempraktikkan perlakuan bermoral dalam kehidupan seharian.'
+  ]},
+  { bidang: 'BIDANG 2: DIRI, KELUARGA DAN PERSAHABATAN', unit: 'UNIT 4: HIDUP BERAGAMA DAN BERKEPERCAYAAN MEMBAWA BERKAT', sk: '2.1 Hidup Beragama Dan Berkepercayaan', sp: [
+    '2.1.1 Menyatakan kepelbagaian agama atau kepercayaan.',
+    '2.1.2 Menjelaskan kepelbagaian amalan keagamaan atau kepercayaan.',
+    '2.1.3 Menjelaskan cara menghormati kepelbagaian amalan keagamaan atau kepercayaan untuk memperkukuh perpaduan.',
+    '2.1.4 Menghuraikan kepentingan hidup beragama atau berkepercayaan.',
+    '2.1.5 Menceritakan perasaan apabila mengamalkan cara hidup beragama atau berkepercayaan.',
+    '2.1.6 Mempraktikkan hidup beragama atau berkepercayaan.'
+  ]},
+  { bidang: 'BIDANG 2: DIRI, KELUARGA DAN PERSAHABATAN', unit: 'UNIT 5: SERLAHKAN POTENSI DIRI', sk: '2.2 Kenali Potensi Diri', sp: [
+    '2.2.1 Mengenal pasti kekuatan dan kelemahan diri.',
+    '2.2.2 Mencadangkan cara memperbaiki kelemahan diri.',
+    '2.2.3 Menjelaskan dengan contoh kekuatan diri.',
+    '2.2.4 Menghargai keistimewaan diri.',
+    '2.2.5 Mengaplikasi potensi diri untuk kesejahteraan hidup.'
+  ]},
+  { bidang: 'BIDANG 2: DIRI, KELUARGA DAN PERSAHABATAN', unit: 'UNIT 6: HUBUNGAN MESRA KELUARGA BAHAGIA', sk: '2.3 Hubungan Kekeluargaan', sp: [
+    '2.3.1 Menjelaskan dengan contoh cara menyayangi anggota keluarga.',
+    '2.3.2 Menghuraikan kepentingan menyayangi anggota keluarga.',
+    '2.3.3 Merangka aktiviti untuk mengeratkan hubungan kekeluargaan.',
+    '2.3.4 Menunjukkan perasaan kasih sayang terhadap anggota keluarga.',
+    '2.3.5 Melibatkan diri dalam aktiviti untuk mengeratkan hubungan kekeluargaan.'
+  ]},
+  { bidang: 'BIDANG 2: DIRI, KELUARGA DAN PERSAHABATAN', unit: 'UNIT 7: BIJAKSANA MEMILIH SAHABAT', sk: '2.4 Hubungan Persahabatan', sp: [
+    '2.4.1 Membanding bezakan ciri sahabat positif dan negatif.',
+    '2.4.2 Menghuraikan kebaikan menjalin hubungan persahabatan.',
+    '2.4.3 Meramalkan kesan memilih sahabat yang negatif.',
+    '2.4.4 Menyarankan cara menjalinkan persahabatan tanpa mengabaikan hubungan kekeluargaan.',
+    '2.4.5 Bersyukur mempunyai sahabat yang baik.',
+    '2.4.6 Menjalin hubungan persahabatan yang positif demi perpaduan.'
+  ]},
+  { bidang: 'BIDANG 3: HUBUNGAN ANTARA DIRI, KOMUNITI DAN MASYARAKAT', unit: 'UNIT 8: WARGA PRIHATIN, SEKOLAH SEJAHTERA', sk: '3.1 Kesejahteraan Dalam Kalangan Warga Sekolah', sp: [
+    '3.1.1 Menyenaraikan ciri warga sekolah yang sejahtera.',
+    '3.1.2 Mencadangkan cara meningkatkan kesejahteraan dalam kalangan warga sekolah daripada pelbagai kaum.',
+    '3.1.3 Menjelaskan melalui contoh kepentingan meningkatkan kesejahteraan dalam kalangan warga sekolah daripada pelbagai kaum.',
+    '3.1.4 Memerihalkan perasaan apabila kesejahteraan dalam kalangan warga sekolah terpelihara.',
+    '3.1.5 Mengamalkan cara hidup sejahtera dalam kalangan warga sekolah daripada pelbagai kaum.'
+  ]},
+  { bidang: 'BIDANG 3: HUBUNGAN ANTARA DIRI, KOMUNITI DAN MASYARAKAT', unit: 'UNIT 9: KESELAMATAN TEMPAT TINGGAL TANGGUNGJAWAB BERSAMA', sk: '3.2 Keselamatan Kawasan Kediaman Tanggungjawab Bersama', sp: [
+    '3.2.1 Mengenal pasti ancaman keselamatan kawasan kediaman.',
+    '3.2.2 Menghuraikan kepentingan mengekalkan keselamatan kawasan kediaman.',
+    '3.2.3 Mencadangkan langkah-langkah untuk mengekalkan keselamatan kawasan kediaman.',
+    '3.2.4 Melahirkan perasaan apabila keselamatan kawasan kediaman terjamin.',
+    '3.2.5 Melibatkan diri tanpa mengira kaum dalam aktiviti menjaga keselamatan kawasan kediaman.'
+  ]},
+  { bidang: 'BIDANG 3: HUBUNGAN ANTARA DIRI, KOMUNITI DAN MASYARAKAT', unit: 'UNIT 10: KEMUDAHAN AWAM DIJAGA BERSAMA', sk: '3.3 Hargai Kemudahan Awam', sp: [
+    '3.3.1 Memerihalkan kepentingan kemudahan awam kepada masyarakat.',
+    '3.3.2 Menghuraikan cara menjaga kemudahan awam secara bersama.',
+    '3.3.3 Meramalkan kesan vandalisme.',
+    '3.3.4 Berbangga dengan kemudahan awam yang disediakan.',
+    '3.3.5 Menceritakan perasaan apabila kemudahan awam dirosakkan.',
+    '3.3.6 Menjaga kemudahan awam secara bersama.'
+  ]},
+  { bidang: 'BIDANG 3: HUBUNGAN ANTARA DIRI, KOMUNITI DAN MASYARAKAT', unit: 'UNIT 11: MASYARAKAT PRIHATIN ALAM TERPELIHARA', sk: '3.4 Sayangi Alam Sekitar', sp: [
+    '3.4.1 Mencadangkan cara menjaga alam sekitar.',
+    '3.4.2 Membincangkan kepentingan menjaga alam sekitar.',
+    '3.4.3 Meramalkan kesan jika tidak menjaga alam sekitar.',
+    '3.4.4 Menceritakan perasaan apabila menjaga alam sekitar.',
+    '3.4.5 Melibatkan diri secara proaktif dalam mengurus alam sekitar.'
+  ]},
+  { bidang: 'BIDANG 3: HUBUNGAN ANTARA DIRI, KOMUNITI DAN MASYARAKAT', unit: 'UNIT 12: REMAJA BERHEMAH HARAPAN NEGARA', sk: '3.5 Remaja Berhemah', sp: [
+    '3.5.1 Menghuraikan ciri remaja berhemah.',
+    '3.5.2 Menjelaskan melalui contoh kepentingan menjadi remaja berhemah.',
+    '3.5.3 Menghubungkaitkan remaja berhemah dengan imej negara.',
+    '3.5.4 Berbangga menjadi remaja harapan negara.',
+    '3.5.5 Mengamalkan perlakuan remaja berhemah dalam masyarakat.'
+  ]},
+  { bidang: 'BIDANG 4: MORAL, PERATURAN DAN UNDANG-UNDANG', unit: 'UNIT 13: PATUHI ETIKET KELUARGA HARMONI', sk: '4.1 Etiket di Rumah', sp: [
+    '4.1.1 Menyenaraikan etiket di rumah.',
+    '4.1.2 Memaparkan kepentingan etiket di rumah.',
+    '4.1.3 Meramalkan kesan jika etiket di rumah tidak dipatuhi.',
+    '4.1.4 Menceritakan perasaan apabila mengamalkan etiket di rumah.',
+    '4.1.5 Mempraktikkan etiket di rumah dalam kehidupan seharian.'
+  ]},
+  { bidang: 'BIDANG 4: MORAL, PERATURAN DAN UNDANG-UNDANG', unit: 'UNIT 14: HINDARI KETAGIHAN, HIDUP SEJAHTERA', sk: '4.2 Ketagihan Membawa Mudarat', sp: [
+    '4.2.1 Menyenaraikan perlakuan ketagihan yang membawa mudarat.',
+    '4.2.2 Menghuraikan kesan ketagihan yang membawa mudarat.',
+    '4.2.3 Mengesyorkan cara mengatasi ketagihan yang membawa mudarat.',
+    '4.2.4 Menceritakan perasaan apabila ketagihan yang membawa mudarat dapat diatasi.',
+    '4.2.5 Menghindari diri daripada terlibat dalam ketagihan yang membawa mudarat.'
+  ]},
+  { bidang: 'BIDANG 4: MORAL, PERATURAN DAN UNDANG-UNDANG', unit: 'UNIT 15: PATUHI PERATURAN SEKOLAH', sk: '4.3 Akur Dengan Peraturan Sekolah', sp: [
+    '4.3.1 Membentangkan peraturan sekolah.',
+    '4.3.2 Meramalkan kesan jika tiada peraturan sekolah.',
+    '4.3.3 Menjelaskan akibat jika melanggar peraturan sekolah.',
+    '4.3.4 Menghuraikan kepentingan mematuhi peraturan sekolah.',
+    '4.3.5 Menceritakan perasaan mematuhi peraturan sekolah.',
+    '4.3.6 Mematuhi peraturan sekolah demi mengekalkan keharmonian sekolah.',
+    '4.3.7 Memberi kerjasama dalam pelaksanaan peraturan sekolah tanpa mengira kaum.'
+  ]},
+  { bidang: 'BIDANG 4: MORAL, PERATURAN DAN UNDANG-UNDANG', unit: 'UNIT 16: KENALI HAK KANAK-KANAK', sk: '4.4 Lindungi Hak Asasi Kanak-Kanak', sp: [
+    '4.4.1 Menyenaraikan hak asasi kanak-kanak.',
+    '4.4.2 Memerihalkan kepentingan melindungi hak asasi kanak-kanak demi kesejahteraan hidup.',
+    '4.4.3 Menyenaraikan badan kerajaan dan badan bukan kerajaan yang melindungi hak asasi kanak-kanak.',
+    '4.4.4 Menghuraikan cara badan kerajaan dan badan bukan kerajaan melindungi hak asasi kanak-kanak demi kesejahteraan masyarakat.',
+    '4.4.5 Menceritakan perasaan apabila hak kanak-kanak dilindungi oleh pelbagai pihak tanpa mengira kaum.',
+    '4.4.6 Mengambil tindakan melindungi hak kanak-kanak tanpa mengira kaum.'
+  ]},
+  { bidang: 'BIDANG 4: MORAL, PERATURAN DAN UNDANG-UNDANG', unit: 'UNIT 17: RASUAH MUSUH NEGARA', sk: '4.5 Rasuah Musuh Negara', sp: [
+    '4.5.1 Menjelaskan maksud rasuah.',
+    '4.5.2 Menjelaskan dengan contoh perbuatan rasuah.',
+    '4.5.3 Menghuraikan kesan perbuatan rasuah.',
+    '4.5.4 Menyarankan cara untuk membanteras rasuah demi kesejahteraan masyarakat.',
+    '4.5.5 Melahirkan rasa benci terhadap perbuatan rasuah demi keharmonian hidup.',
+    '4.5.6 Menghindari perbuatan rasuah dalam kehidupan.'
+  ]}
+];
+
+const PM_INDUKSI_LIST = [
+  'Set induksi – Guru memberi situasi perlakuan bermoral.',
+  'Set induksi – Guru memberi kuiz perlakuan bermoral.',
+  'Set induksi – Tayangan video ringkas berkaitan nilai universal.',
+  'Set induksi – Guru bersoal jawab pengalaman harian murid.'
+];
+
+const PM_AKTIVITI_LIST = [
+  'Aktiviti murid – Berpasangan: murid membuat peta minda mengenai 18 nilai universal.',
+  'Aktiviti murid – Berkumpulan: perbincangan & nota mengenai 18 nilai universal.',
+  'Aktiviti murid – Berkumpulan: peta minda contoh perlakuan bermoral & tidak bermoral serta pembentangan.',
+  'Aktiviti murid – Murid menulis kepentingan topik di papan tulis & membuat latihan dalam modul aktiviti.',
+  'Aktiviti murid – Murid membuat latihan dalam modul aktiviti.',
+  'Aktiviti murid – Melakonkan perlakuan bermoral dan tidak bermoral berdasarkan situasi.'
+];
+
+/* =========================================================
+   CONFIG FIREBASE ANDA
 ========================================================= */
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyBFGyeKA6n4NkSYFNHi47vaiTbfeS9qfPE",
@@ -582,6 +933,7 @@ let db = null;
 let firebaseAktif = false;
 let sedangTerimaCloud = false;
 let refSyncAktif = null;
+let subjekAktif = 'pai';
 
 try {
   if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL) {
@@ -622,11 +974,7 @@ function tambahProfil() {
   muatSemulaSemua();
   toast(`Profil "${nama.trim()}" dicipta.`);
 }
-function tukarProfil(id) {
-  localStorage.setItem(K_PROFIL_AKTIF, id);
-  muatSemulaSemua();
-  toast('Profil ditukar.');
-}
+function tukarProfil(id) { localStorage.setItem(K_PROFIL_AKTIF, id); muatSemulaSemua(); toast('Profil ditukar.'); }
 function sahkanPadamProfil() {
   const aktif = idProfil();
   if (aktif === 'utama') return toast('Profil utama tidak boleh dipadam.');
@@ -649,19 +997,12 @@ function simpanKodSync() {
   if (!kod) return toast('Sila masukkan kod (huruf/nombor sahaja).');
   localStorage.setItem(K_SYNC_CODE, kod);
   tutupModal('modal-sync');
-  if (!firebaseAktif) {
-    toast('Firebase tidak aktif.');
-    return;
-  }
+  if (!firebaseAktif) return toast('Firebase tidak aktif.');
   dengarCloudSync();
-  // Semak dahulu sama ada data di cloud sudah wujud supaya tidak tertimpa data kosong
   db.ref('users/' + kod).once('value').then(snap => {
     const cloud = snap.val();
     const tsCloud = cloud && cloud.updatedAt ? Number(cloud.updatedAt) : 0;
-    const tsLokal = masaTempatan();
-    if (!cloud || tsLokal > tsCloud) {
-      hantarKeCloud();
-    }
+    if (!cloud || masaTempatan() > tsCloud) hantarKeCloud();
     toast('Auto-Sync diaktifkan!');
   }).catch(() => toast('Gagal menyambung ke Firebase.'));
 }
@@ -682,33 +1023,27 @@ function hantarKeCloud() {
   if (!kod) return;
   const ts = Date.now();
   tandakanMasaTempatan(ts);
-  const payload = {
+  db.ref('users/' + kod).update({
     rekod: bacaRekod(),
     bank: bacaBank(),
     jadual: bacaJadual(),
     takwim: bacaTakwim(),
     logo: localStorage.getItem(kunci('logo')) || '',
     updatedAt: ts
-  };
-  db.ref('users/' + kod).update(payload).catch(console.error);
+  }).catch(console.error);
 }
 function dengarCloudSync() {
   if (!firebaseAktif) return;
   const kod = localStorage.getItem(K_SYNC_CODE);
   if (!kod) return;
-  if (refSyncAktif) {
-    refSyncAktif.off();
-    refSyncAktif = null;
-  }
+  if (refSyncAktif) { refSyncAktif.off(); refSyncAktif = null; }
   kemaskiniBadgeSync();
   refSyncAktif = db.ref('users/' + kod);
   refSyncAktif.on('value', snap => {
     const d = snap.val();
     if (!d) return;
     const tsCloud = Number(d.updatedAt || '0');
-    const tsLokal = masaTempatan();
-    // Hanya terima jika data di Cloud lebih baharu atau sama (untuk peranti baru)
-    if (tsCloud > 0 && tsCloud >= tsLokal) {
+    if (tsCloud > 0 && tsCloud >= masaTempatan()) {
       sedangTerimaCloud = true;
       try {
         if (d.rekod) localStorage.setItem(kunci('rekod'), JSON.stringify(d.rekod));
@@ -727,10 +1062,7 @@ function dengarCloudSync() {
 
 /* --- BACKUP / RESTORE JSON --- */
 function eksportJSON() {
-  const data = {
-    rekod: bacaRekod(), bank: bacaBank(), jadual: bacaJadual(),
-    takwim: bacaTakwim(), logo: localStorage.getItem(kunci('logo')) || ''
-  };
+  const data = { rekod: bacaRekod(), bank: bacaBank(), jadual: bacaJadual(), takwim: bacaTakwim(), logo: localStorage.getItem(kunci('logo')) || '' };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
   a.download = `SMART_RPH_Backup_${new Date().toISOString().slice(0,10)}.json`;
@@ -747,18 +1079,87 @@ function importJSON(e) {
       if (d.jadual) localStorage.setItem(kunci('jadual'), JSON.stringify(d.jadual));
       if (d.takwim) localStorage.setItem(kunci('takwim'), JSON.stringify(d.takwim));
       if (d.logo) localStorage.setItem(kunci('logo'), d.logo);
-      tandakanMasaTempatan();
-      muatSemulaSemua(); hantarKeCloud();
+      tandakanMasaTempatan(); muatSemulaSemua(); hantarKeCloud();
       toast('Data berjaya dipulihkan!');
     } catch { toast('Fail sandaran tidak sah.'); }
   };
   r.readAsText(f);
 }
 
-/* --- PEMBOLEHUBAH & UTILITI --- */
+/* --- PENUKAR SUBJEK --- */
+function tukarSubjek(sub) {
+  subjekAktif = sub;
+  document.getElementById('borang-pai').style.display = sub === 'pai' ? 'block' : 'none';
+  document.getElementById('borang-pm').style.display = sub === 'pm' ? 'block' : 'none';
+  document.getElementById('btn-subj-pai').className = 'subj-btn' + (sub === 'pai' ? ' active-pai' : '');
+  document.getElementById('btn-subj-pm').className = 'subj-btn' + (sub === 'pm' ? ' active-pm' : '');
+  document.getElementById('btn-simpan-utama').className = 'btn ' + (sub === 'pm' ? 'btn-moral' : 'btn-primary');
+}
+
+/* --- PENDIDIKAN MORAL: DROPDOWNS & CHIPS --- */
+let chipDataPM = {
+  induksi: ['Set induksi – Guru memberi situasi perlakuan bermoral.'],
+  aktiviti20: ['Aktiviti murid – Berpasangan: murid membuat peta minda mengenai 18 nilai universal.']
+};
+
+function initDropdownMoral() {
+  const bidangUnik = [...new Set(RPT_MORAL_T1.map(x => x.bidang))];
+  isiDD('pm-dd-bidang', bidangUnik, '-- Pilih Bidang (T1) --');
+  isiDD('pm-dd-unit', RPT_MORAL_T1.map(x => x.unit), '-- Pilih Unit (Auto-isi Bidang & SK) --');
+  isiDD('pm-dd-sk', RPT_MORAL_T1.map(x => x.sk), '-- Pilih Standard Kandungan --');
+  isiDD('pm-dd-induksi', PM_INDUKSI_LIST, '-- Pilih Set Induksi --');
+  isiDD('pm-dd-aktiviti20', PM_AKTIVITI_LIST, '-- Pilih Aktiviti 20 Minit --');
+  renderChipsPM('induksi');
+  renderChipsPM('aktiviti20');
+}
+
+function pilihUnitMoral(unitNama) {
+  if (!unitNama) return;
+  const item = RPT_MORAL_T1.find(x => x.unit === unitNama);
+  if (!item) return;
+  document.getElementById('pm-bidang').value = item.bidang;
+  document.getElementById('pm-unit').value = item.unit;
+  document.getElementById('pm-sk').value = item.sk;
+  isiDD('pm-dd-sp', item.sp, `-- Pilih SP (${item.unit}) --`);
+  document.getElementById('pm-sp').value = '';
+  toast(`Bidang, SK & senarai SP untuk ${item.unit} dimuatkan.`);
+}
+
+function tambahChipPM(jenis, sel) {
+  if (!sel.value) return;
+  chipDataPM[jenis].push(sel.value);
+  sel.value = '';
+  renderChipsPM(jenis);
+}
+function buangChipPM(jenis, idx) {
+  chipDataPM[jenis].splice(idx, 1);
+  renderChipsPM(jenis);
+}
+function renderChipsPM(jenis) {
+  const el = document.getElementById('pm-chips-' + jenis);
+  if (!el) return;
+  el.innerHTML = (chipDataPM[jenis] || []).map((txt, i) => `
+    <div class="chip-box ltr-chip"><span>${txt}</span>
+      <button type="button" class="btn btn-danger btn-icon no-print" onclick="buangChipPM('${jenis}', ${i})">×</button>
+    </div>`).join('');
+}
+function autoSyncRefleksiPM() {
+  const h = parseInt(document.getElementById('pm-hadir').value || '0', 10);
+  document.getElementById('pm-ref-j1').value = h;
+  document.getElementById('pm-ref-j2').value = h;
+  kiraBakiRefleksiPM();
+}
+function kiraBakiRefleksiPM() {
+  const h = parseInt(document.getElementById('pm-hadir').value || '0', 10);
+  const y = Math.min(h, parseInt(document.getElementById('pm-ref-ya').value || '0', 10));
+  document.getElementById('pm-ref-tidak').value = Math.max(0, h - y);
+}
+
+/* --- PEMBOLEHUBAH & UTILITI UMUM --- */
 const GLOBAL_KAT = ['bidang', 'unit', 'induksi', 'aktiviti25', 'catatan'];
 const HARI_NAMA = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat'];
 const HARI_JAWI = ['اثنين', 'ثلاث', 'اربعاء', 'خميس', 'جمعة'];
+const HARI_PM = ['ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT'];
 const SLOT_MASA = ['7:00','7:30','8:00','8:30','9:00','9:30','10:00','10:20','10:50','11:20','11:50','12:20','12:50','1:20'];
 let katModal = 'tajuk';
 let callbackPadam = null;
@@ -804,11 +1205,12 @@ function muatNaikLogo(e) {
 function buangLogo() { localStorage.removeItem(kunci('logo')); paparLogo(); hantarKeCloud(); toast('Logo dibuang.'); }
 function paparLogo() {
   const src = localStorage.getItem(kunci('logo')) || '';
-  const img = document.getElementById('papar-logo-rph');
-  if (src) { img.src = src; img.style.display = 'inline-block'; } else { img.style.display = 'none'; }
+  document.querySelectorAll('.papar-logo-rph').forEach(img => {
+    if (src) { img.src = src; img.style.display = 'inline-block'; } else { img.style.display = 'none'; }
+  });
 }
 
-/* --- BANK DATA (SELAMAT / ANTI-CRASH) --- */
+/* --- BANK DATA PAI --- */
 function bankLalai() {
   return {
     global: {
@@ -833,22 +1235,15 @@ function bacaBank() {
   try {
     const b = JSON.parse(localStorage.getItem(kunci('bank'))) || lalai;
     b.global = Object.assign({}, lalai.global, b.global || {});
-    ['bidang','unit','induksi','aktiviti25','catatan'].forEach(k => {
-      if (!Array.isArray(b.global[k])) b.global[k] = lalai.global[k];
-    });
+    ['bidang','unit','induksi','aktiviti25','catatan'].forEach(k => { if (!Array.isArray(b.global[k])) b.global[k] = lalai.global[k]; });
     ['1','2','3','4','5'].forEach(tk => {
       if (!b[tk] || typeof b[tk] !== 'object') b[tk] = { tajuk: [], sk: [], sp: [] };
-      ['tajuk','sk','sp'].forEach(k => {
-        if (!Array.isArray(b[tk][k])) b[tk][k] = [];
-      });
+      ['tajuk','sk','sp'].forEach(k => { if (!Array.isArray(b[tk][k])) b[tk][k] = []; });
     });
     return b;
   } catch { return lalai; }
 }
-function simpanBank(b) {
-  localStorage.setItem(kunci('bank'), JSON.stringify(b));
-  hantarKeCloud();
-}
+function simpanBank(b) { localStorage.setItem(kunci('bank'), JSON.stringify(b)); hantarKeCloud(); }
 function isiDD(id, arr, label) {
   const s = document.getElementById(id); if (!s) return;
   const senarai = Array.isArray(arr) ? arr : [];
@@ -882,15 +1277,8 @@ function simpanModalTambah() {
   const baris = document.getElementById('modal-tambah-teks').value.split('\n').map(s => s.trim()).filter(Boolean);
   if (!baris.length) return;
   const b = bacaBank(), tk = document.getElementById('pilih-tingkatan-level').value;
-  if (GLOBAL_KAT.includes(katModal)) {
-    if (!b.global) b.global = {};
-    if (!Array.isArray(b.global[katModal])) b.global[katModal] = [];
-    b.global[katModal].push(...baris);
-  } else {
-    if (!b[tk]) b[tk] = { tajuk: [], sk: [], sp: [] };
-    if (!Array.isArray(b[tk][katModal])) b[tk][katModal] = [];
-    b[tk][katModal].push(...baris);
-  }
+  if (GLOBAL_KAT.includes(katModal)) b.global[katModal].push(...baris);
+  else b[tk][katModal].push(...baris);
   simpanBank(b); tukarTingkatanAktif(); tutupModal('modal-tambah'); toast(`${baris.length} item ditambah & diselaraskan!`);
 }
 function padamDariDropdown(kat, idSel) {
@@ -925,7 +1313,7 @@ function padamBankIdx(i) {
   simpanBank(b); paparBank(); tukarTingkatanAktif();
 }
 
-/* --- CHIPS --- */
+/* --- CHIPS PAI --- */
 function tambahChip(jenis, sel) { if (!sel.value) return; chipData[jenis].push(sel.value); sel.value = ''; renderChips(jenis); }
 function buangChip(jenis, idx) { chipData[jenis].splice(idx, 1); renderChips(jenis); }
 function renderChips(jenis) {
@@ -937,7 +1325,7 @@ function renderChips(jenis) {
     </div>`).join('');
 }
 
-/* --- REFLEKSI --- */
+/* --- REFLEKSI PAI --- */
 function autoSyncRefleksi() {
   const h = parseInt(document.getElementById('rph-hadir').value || '0', 10);
   document.getElementById('rph-ref-j1').value = h;
@@ -953,8 +1341,8 @@ function kiraBakiRefleksi() {
 /* --- TAKWIM --- */
 function takwimLalai() {
   return [
-    { minggu: 1, mula: '2027-01-04' }, { minggu: 2, mula: '2027-01-11' },
-    { minggu: 3, mula: '2027-01-18' }, { minggu: 4, mula: '2027-01-25' }
+    { minggu: 1, mula: '2026-01-12' }, { minggu: 2, mula: '2026-01-19' },
+    { minggu: 3, mula: '2026-01-26' }, { minggu: 4, mula: '2026-02-02' }
   ];
 }
 function bacaTakwim() { try { return JSON.parse(localStorage.getItem(kunci('takwim'))) || takwimLalai(); } catch { return takwimLalai(); } }
@@ -970,8 +1358,11 @@ function pilihMingguPadaBorang() {
   const x = bacaTakwim().find(i => String(i.minggu) === String(m));
   if (x) {
     document.getElementById('rph-minggu').value = x.minggu;
+    document.getElementById('pm-minggu').value = x.minggu;
     const d = new Date(x.mula + 'T00:00:00');
-    document.getElementById('rph-tarikh').value = `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`;
+    const tStr = `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`;
+    document.getElementById('rph-tarikh').value = tStr;
+    document.getElementById('pm-tarikh').value = tStr;
   }
 }
 function renderTakwim() {
@@ -988,21 +1379,15 @@ function renderTakwim() {
 function ubahTakwim(i, k, v) { const t = bacaTakwim(); t[i][k] = k === 'minggu' ? Number(v) : v; simpanTakwim(t); toast('Takwim dikemas kini.'); }
 function tambahMingguTakwim() {
   const t = bacaTakwim(), akhir = t[t.length - 1];
-  const d = akhir ? new Date(akhir.mula + 'T00:00:00') : new Date('2027-01-04T00:00:00');
+  const d = akhir ? new Date(akhir.mula + 'T00:00:00') : new Date('2026-01-12T00:00:00');
   d.setDate(d.getDate() + 7);
   t.push({ minggu: akhir ? akhir.minggu + 1 : 1, mula: d.toISOString().slice(0, 10) });
   simpanTakwim(t); renderTakwim(); toast('Minggu ditambah!');
 }
 function sahkanPadamTakwim(i) {
-  const t = bacaTakwim();
-  const item = t[i];
-  if (!item) return;
+  const t = bacaTakwim(), item = t[i]; if (!item) return;
   bukaModalSah(`Padam Minggu ${item.minggu} daripada takwim?`, () => {
-    const baru = bacaTakwim();
-    baru.splice(i, 1);
-    simpanTakwim(baru);
-    renderTakwim();
-    toast(`Minggu ${item.minggu} berjaya dipadam.`);
+    const baru = bacaTakwim(); baru.splice(i, 1); simpanTakwim(baru); renderTakwim(); toast(`Minggu ${item.minggu} dipadam.`);
   });
 }
 
@@ -1016,20 +1401,19 @@ function bukaModalTambahKelas() {
   document.getElementById('modal-kelas').classList.add('show');
 }
 function simpanKelasJadual() {
+  const subjek = document.getElementById('mk-subjek').value;
   const hari = Number(document.getElementById('mk-hari').value);
   const kelas = document.getElementById('mk-kelas').value.trim();
   const mula = Number(document.getElementById('mk-mula').value);
   const tamat = Number(document.getElementById('mk-tamat').value);
   if (!kelas || tamat <= mula) return toast('Sila isi nama kelas dan julat masa yang sah.');
   const j = bacaJadual();
-  j.push({ id: String(Date.now()), hari, kelas, mula, tamat });
+  j.push({ id: String(Date.now()), subjek, hari, kelas, mula, tamat });
   simpanJadual(j); tutupModal('modal-kelas'); renderTimetable(); toast('Kelas ditambah ke jadual!');
 }
 function padamKelasJadual(id) {
   bukaModalSah('Buang kelas ini daripada jadual waktu?', () => {
-    simpanJadual(bacaJadual().filter(x => x.id !== id));
-    renderTimetable();
-    toast('Kelas dibuang.');
+    simpanJadual(bacaJadual().filter(x => x.id !== id)); renderTimetable(); toast('Kelas dibuang.');
   });
 }
 function renderTimetable() {
@@ -1039,10 +1423,7 @@ function renderTimetable() {
   let html = `<thead><tr><th style="width:110px;">Masa</th>${HARI_NAMA.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>`;
   const skip = {};
   for (let r = 0; r < SLOT_MASA.length - 1; r++) {
-    if (SLOT_MASA[r] === '10:00') {
-      html += `<tr class="rehat-row"><td>10:00 – 10:20</td><td colspan="5">REHAT</td></tr>`;
-      continue;
-    }
+    if (SLOT_MASA[r] === '10:00') { html += `<tr class="rehat-row"><td>10:00 – 10:20</td><td colspan="5">REHAT</td></tr>`; continue; }
     html += `<tr><td><strong>${SLOT_MASA[r]} – ${SLOT_MASA[r+1]}</strong></td>`;
     for (let h = 0; h < 5; h++) {
       if (skip[`${h}-${r}`]) continue;
@@ -1050,15 +1431,16 @@ function renderTimetable() {
       if (blok) {
         const span = Math.max(1, blok.tamat - blok.mula);
         for (let k = 1; k < span; k++) skip[`${h}-${r+k}`] = true;
-        const sudah = rekod.some(rc => String(rc.minggu) === String(mAktif) && rc.hari === HARI_JAWI[h] && rc.kelas === blok.kelas);
+        const sub = blok.subjek || 'pai';
+        const sudah = rekod.some(rc => String(rc.minggu) === String(mAktif) && rc.kelas === blok.kelas && (rc.subjek || 'pai') === sub);
         html += `<td rowspan="${span}">
-          <div class="tt-block ${sudah ? 'siap' : ''}">
-            <strong>${blok.kelas}</strong><br>
+          <div class="tt-block ${sub === 'pm' ? 'pm' : ''} ${sudah ? 'siap' : ''}">
+            <strong>${blok.kelas}</strong> <small>(${sub === 'pm' ? 'PM' : 'PAI'})</small><br>
             <small>${SLOT_MASA[blok.mula]}–${SLOT_MASA[blok.tamat]}</small>
             <div style="margin-top:4px; display:flex; gap:4px; justify-content:center;">
-              <button class="btn ${sudah ? 'btn-success' : 'btn-primary'}" style="padding:3px 7px; font-size:0.72rem;"
-                onclick="buatRphDariBlok(${mAktif}, ${h}, '${blok.kelas.replace(/'/g,"\\'")}', '${SLOT_MASA[blok.mula]} – ${SLOT_MASA[blok.tamat]}')">
-                ${sudah ? '✓ RPH Siap' : '+ Buat RPH'}
+              <button class="btn ${sudah ? 'btn-success' : (sub === 'pm' ? 'btn-moral' : 'btn-primary')}" style="padding:3px 7px; font-size:0.72rem;"
+                onclick="buatRphDariBlok('${sub}', ${mAktif}, ${h}, '${blok.kelas.replace(/'/g,"\\'")}', '${SLOT_MASA[blok.mula]} – ${SLOT_MASA[blok.tamat]}')">
+                ${sudah ? '✓ Siap' : '+ RPH'}
               </button>
               <button class="btn btn-danger" style="padding:3px 6px; font-size:0.7rem;" onclick="padamKelasJadual('${blok.id}')">×</button>
             </div>
@@ -1070,27 +1452,66 @@ function renderTimetable() {
   }
   tbl.innerHTML = html + '</tbody>';
 }
-function buatRphDariBlok(minggu, hariIdx, kelas, masa) {
+function buatRphDariBlok(sub, minggu, hariIdx, kelas, masa) {
   document.getElementById('edit-rph-id').value = '';
-  document.getElementById('rph-minggu').value = minggu;
-  document.getElementById('rph-pilih-minggu-takwim').value = minggu;
-  document.getElementById('rph-hari').value = HARI_JAWI[hariIdx];
-  document.getElementById('rph-kelas').value = kelas;
-  document.getElementById('rph-masa').value = masa;
+  tukarSubjek(sub);
   const x = bacaTakwim().find(i => String(i.minggu) === String(minggu));
+  let tarikhStr = '';
   if (x) {
     const d = new Date(x.mula + 'T00:00:00'); d.setDate(d.getDate() + hariIdx);
-    document.getElementById('rph-tarikh').value = `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`;
+    tarikhStr = `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`;
+  }
+  if (sub === 'pm') {
+    document.getElementById('pm-minggu').value = minggu;
+    document.getElementById('pm-hari').value = HARI_PM[hariIdx];
+    document.getElementById('pm-kelas').value = kelas;
+    document.getElementById('pm-masa').value = masa;
+    if (tarikhStr) document.getElementById('pm-tarikh').value = tarikhStr;
+  } else {
+    document.getElementById('rph-minggu').value = minggu;
+    document.getElementById('rph-hari').value = HARI_JAWI[hariIdx];
+    document.getElementById('rph-kelas').value = kelas;
+    document.getElementById('rph-masa').value = masa;
+    if (tarikhStr) document.getElementById('rph-tarikh').value = tarikhStr;
   }
   bukaTab('rph', document.querySelector('.tab-btn'));
-  toast(`Slot ${kelas} dimuatkan ke borang RPH.`);
+  toast(`Slot ${kelas} dimuatkan.`);
 }
 
 /* --- RPH SIMPAN, PRATONTON & WORD --- */
 function bacaRekod() { try { return JSON.parse(localStorage.getItem(kunci('rekod'))) || []; } catch { return []; } }
 function kumpulRPH() {
+  const id = document.getElementById('edit-rph-id').value || String(Date.now());
+  if (subjekAktif === 'pm') {
+    return {
+      id, subjek: 'pm',
+      minggu: document.getElementById('pm-minggu').value,
+      tarikh: document.getElementById('pm-tarikh').value,
+      hari: document.getElementById('pm-hari').value,
+      kelas: document.getElementById('pm-kelas').value,
+      masa: document.getElementById('pm-masa').value,
+      hadir: document.getElementById('pm-hadir').value,
+      jumlah: document.getElementById('pm-jumlah').value,
+      bidang: document.getElementById('pm-bidang').value,
+      unit: document.getElementById('pm-unit').value,
+      sk: document.getElementById('pm-sk').value,
+      sp: document.getElementById('pm-sp').value,
+      objPenaakulan: document.getElementById('pm-obj-penaakulan').value,
+      objEmosi: document.getElementById('pm-obj-emosi').value,
+      objPerlakuan: document.getElementById('pm-obj-perlakuan').value,
+      akt5a: document.getElementById('pm-akt-5a').value,
+      induksi: [...chipDataPM.induksi],
+      akt15: document.getElementById('pm-akt-15').value,
+      akt5b: document.getElementById('pm-akt-5b').value,
+      aktiviti20: [...chipDataPM.aktiviti20],
+      akt10: document.getElementById('pm-akt-10').value,
+      refYa: document.getElementById('pm-ref-ya').value,
+      refTidak: document.getElementById('pm-ref-tidak').value,
+      catatan: document.getElementById('pm-catatan').value
+    };
+  }
   return {
-    id: document.getElementById('edit-rph-id').value || String(Date.now()),
+    id, subjek: 'pai',
     minggu: document.getElementById('rph-minggu').value,
     tarikh: document.getElementById('rph-tarikh').value,
     hari: document.getElementById('rph-hari').value,
@@ -1125,33 +1546,66 @@ function simpanRPH() {
 }
 function kosongkanBorang() {
   document.getElementById('edit-rph-id').value = '';
-  ['rph-bidang','rph-unit','rph-tajuk','rph-sk','rph-sp','rph-catatan','rph-tidak-hadir'].forEach(id => document.getElementById(id).value = '');
-  chipData.induksi = []; chipData.aktiviti25 = []; renderChips('induksi'); renderChips('aktiviti25');
+  if (subjekAktif === 'pm') {
+    ['pm-bidang','pm-unit','pm-sk','pm-sp','pm-obj-penaakulan','pm-obj-emosi','pm-obj-perlakuan','pm-catatan'].forEach(id => document.getElementById(id).value = '');
+    chipDataPM.induksi = []; chipDataPM.aktiviti20 = []; renderChipsPM('induksi'); renderChipsPM('aktiviti20');
+  } else {
+    ['rph-bidang','rph-unit','rph-tajuk','rph-sk','rph-sp','rph-catatan','rph-tidak-hadir'].forEach(id => document.getElementById(id).value = '');
+    chipData.induksi = []; chipData.aktiviti25 = []; renderChips('induksi'); renderChips('aktiviti25');
+  }
 }
 function editRPH(id) {
   const r = bacaRekod().find(x => x.id === id); if (!r) return;
+  const sub = r.subjek || 'pai';
+  tukarSubjek(sub);
   document.getElementById('edit-rph-id').value = r.id;
-  document.getElementById('rph-minggu').value = r.minggu;
-  document.getElementById('rph-tarikh').value = r.tarikh;
-  document.getElementById('rph-hari').value = r.hari;
-  document.getElementById('rph-kelas').value = r.kelas;
-  document.getElementById('rph-masa').value = r.masa;
-  document.getElementById('rph-hadir').value = r.hadir;
-  document.getElementById('rph-jumlah').value = r.jumlah;
-  document.getElementById('rph-bidang').value = r.bidang;
-  document.getElementById('rph-unit').value = r.unit;
-  document.getElementById('rph-tajuk').value = r.tajuk;
-  document.getElementById('rph-sk').value = r.sk;
-  document.getElementById('rph-sp').value = r.sp;
-  document.getElementById('akt-permulaan').value = r.permulaan || '';
-  document.getElementById('akt-15').value = r.akt15 || '';
-  document.getElementById('akt-penutup').value = r.penutup || '';
-  chipData.induksi = r.induksi || []; chipData.aktiviti25 = r.aktiviti25 || [];
-  renderChips('induksi'); renderChips('aktiviti25');
-  document.getElementById('rph-ref-ya').value = r.refYa;
-  document.getElementById('rph-catatan').value = r.catatan;
-  document.getElementById('rph-tidak-hadir').value = r.tidakHadir;
-  autoSyncRefleksi();
+  if (sub === 'pm') {
+    document.getElementById('pm-minggu').value = r.minggu;
+    document.getElementById('pm-tarikh').value = r.tarikh;
+    document.getElementById('pm-hari').value = r.hari;
+    document.getElementById('pm-kelas').value = r.kelas;
+    document.getElementById('pm-masa').value = r.masa;
+    document.getElementById('pm-hadir').value = r.hadir;
+    document.getElementById('pm-jumlah').value = r.jumlah;
+    document.getElementById('pm-bidang').value = r.bidang || '';
+    document.getElementById('pm-unit').value = r.unit || '';
+    document.getElementById('pm-sk').value = r.sk || '';
+    document.getElementById('pm-sp').value = r.sp || '';
+    document.getElementById('pm-obj-penaakulan').value = r.objPenaakulan || '';
+    document.getElementById('pm-obj-emosi').value = r.objEmosi || '';
+    document.getElementById('pm-obj-perlakuan').value = r.objPerlakuan || '';
+    document.getElementById('pm-akt-5a').value = r.akt5a || '';
+    document.getElementById('pm-akt-15').value = r.akt15 || '';
+    document.getElementById('pm-akt-5b').value = r.akt5b || '';
+    document.getElementById('pm-akt-10').value = r.akt10 || '';
+    chipDataPM.induksi = r.induksi || []; chipDataPM.aktiviti20 = r.aktiviti20 || [];
+    renderChipsPM('induksi'); renderChipsPM('aktiviti20');
+    document.getElementById('pm-ref-ya').value = r.refYa;
+    document.getElementById('pm-catatan').value = r.catatan || '';
+    autoSyncRefleksiPM();
+  } else {
+    document.getElementById('rph-minggu').value = r.minggu;
+    document.getElementById('rph-tarikh').value = r.tarikh;
+    document.getElementById('rph-hari').value = r.hari;
+    document.getElementById('rph-kelas').value = r.kelas;
+    document.getElementById('rph-masa').value = r.masa;
+    document.getElementById('rph-hadir').value = r.hadir;
+    document.getElementById('rph-jumlah').value = r.jumlah;
+    document.getElementById('rph-bidang').value = r.bidang || '';
+    document.getElementById('rph-unit').value = r.unit || '';
+    document.getElementById('rph-tajuk').value = r.tajuk || '';
+    document.getElementById('rph-sk').value = r.sk || '';
+    document.getElementById('rph-sp').value = r.sp || '';
+    document.getElementById('akt-permulaan').value = r.permulaan || '';
+    document.getElementById('akt-15').value = r.akt15 || '';
+    document.getElementById('akt-penutup').value = r.penutup || '';
+    chipData.induksi = r.induksi || []; chipData.aktiviti25 = r.aktiviti25 || [];
+    renderChips('induksi'); renderChips('aktiviti25');
+    document.getElementById('rph-ref-ya').value = r.refYa;
+    document.getElementById('rph-catatan').value = r.catatan || '';
+    document.getElementById('rph-tidak-hadir').value = r.tidakHadir || '';
+    autoSyncRefleksi();
+  }
   bukaTab('rph', document.querySelector('.tab-btn'));
 }
 function padamRPH(id) {
@@ -1167,18 +1621,56 @@ function paparSenaraiRPH() {
   tapis.innerHTML = '<option value="semua">Semua Minggu</option>' + uniq.map(m => `<option value="${m}">Minggu ${m}</option>`).join('');
   if (uniq.includes(cur)) tapis.value = cur;
   const list = tapis.value === 'semua' ? arr : arr.filter(x => String(x.minggu) === tapis.value);
-  document.getElementById('senarai-rekod-rph').innerHTML = list.map(r => `
-    <div style="display:flex; justify-content:space-between; align-items:center; border:1px solid var(--border-gold); border-right:4px solid var(--maroon); border-radius:10px; padding:10px 14px; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
-      <div><strong>Minggu ${r.minggu}</strong> — ${r.tarikh} (${r.hari}) | <strong>${r.kelas}</strong> | ${r.masa}<div class="jawi" style="color:var(--maroon);">${r.bidang} | ${r.tajuk}</div></div>
+  document.getElementById('senarai-rekod-rph').innerHTML = list.map(r => {
+    const isPM = (r.subjek || 'pai') === 'pm';
+    return `<div style="display:flex; justify-content:space-between; align-items:center; border:1px solid var(--border-gold); border-right:4px solid ${isPM ? 'var(--moral)' : 'var(--maroon)'}; border-radius:10px; padding:10px 14px; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+      <div>
+        <span class="badge-subjek ${isPM ? 'badge-pm' : 'badge-pai'}">${isPM ? 'Pendidikan Moral' : 'Pendidikan Islam'}</span>
+        <strong>Minggu ${r.minggu}</strong> — ${r.tarikh} (${r.hari}) | <strong>${r.kelas}</strong> | ${r.masa}
+        <div class="${isPM ? 'ltr' : 'jawi'}" style="color:${isPM ? 'var(--moral-dark)' : 'var(--maroon)'}; margin-top:4px;">${r.bidang || ''} | ${isPM ? (r.unit || '') : (r.tajuk || '')}</div>
+      </div>
       <div style="display:flex; gap:6px;">
         <button class="btn btn-outline" onclick="editRPH('${r.id}')">✏️ Edit</button>
         <button class="btn btn-danger" onclick="padamRPH('${r.id}')">🗑️</button>
       </div>
-    </div>`).join('') || '<p style="color:var(--text-muted)">Tiada rekod RPH.</p>';
+    </div>`;
+  }).join('') || '<p style="color:var(--text-muted)">Tiada rekod RPH.</p>';
 }
 function janaHtmlRPH(r) {
   const logo = localStorage.getItem(kunci('logo'));
-  const logoTag = logo ? `<img src="${logo}" style="max-height:42px; vertical-align:middle; margin-left:8px;" />` : '';
+  const logoTag = logo ? `<img src="${logo}" style="max-height:42px; vertical-align:middle; margin:0 8px;" />` : '';
+  if ((r.subjek || 'pai') === 'pm') {
+    return `<table dir="ltr" border="1" cellpadding="6" cellspacing="0" style="width:100%; border-collapse:collapse; font-family:Arial,sans-serif; font-size:10pt; text-align:left; margin-bottom:20px;">
+      <tr><th colspan="6" style="background:#154360; color:#fff; font-size:12pt; text-align:center;">${logoTag} RANCANGAN PENGAJARAN HARIAN — PENDIDIKAN MORAL</th></tr>
+      <tr><td style="background:#EBF5FB;"><b>KELAS</b></td><td>${r.kelas}</td><td style="background:#EBF5FB;"><b>TARIKH</b></td><td>${r.tarikh}</td><td style="background:#EBF5FB;"><b>HARI</b></td><td>${r.hari}</td></tr>
+      <tr><td style="background:#EBF5FB;"><b>MINGGU</b></td><td>${r.minggu}</td><td style="background:#EBF5FB;"><b>MASA</b></td><td>${r.masa}</td><td style="background:#EBF5FB;"><b>KEHADIRAN</b></td><td>${r.hadir}/${r.jumlah}</td></tr>
+      <tr><td style="background:#EBF5FB;"><b>PERKARA</b></td><td colspan="5">${r.bidang || ''}</td></tr>
+      <tr><td style="background:#EBF5FB;"><b>TOPIK</b></td><td colspan="5">${r.unit || ''}</td></tr>
+      <tr><td style="background:#EBF5FB;"><b>STANDARD KANDUNGAN</b></td><td colspan="5">${r.sk || ''}</td></tr>
+      <tr><td style="background:#EBF5FB;"><b>STANDARD PEMBELAJARAN</b></td><td colspan="5">${(r.sp||'').replace(/\n/g,'<br>')}</td></tr>
+      <tr><td style="background:#EBF5FB;"><b>OBJEKTIF / KRITERIA KEJAYAAN</b></td><td colspan="5">
+        <b>Murid-murid dapat:</b><br>
+        <b>Penaakulan Moral:</b> ${(r.objPenaakulan||'').replace(/\n/g,'<br>')}<br>
+        <b>Emosi Moral:</b> ${(r.objEmosi||'').replace(/\n/g,'<br>')}<br>
+        <b>Perlakuan Moral:</b> ${(r.objPerlakuan||'').replace(/\n/g,'<br>')}
+      </td></tr>
+      <tr><td style="background:#EBF5FB;"><b>AKTIVITI PdPc</b></td><td colspan="5">
+        <table border="1" cellpadding="4" cellspacing="0" style="width:100%; border-collapse:collapse;">
+          <tr><td style="width:18%;"><b>5 minit</b></td><td>${(r.akt5a||'').replace(/\n/g,'<br>')}</td></tr>
+          <tr><td><b>5 minit</b></td><td>${(r.induksi||[]).join('<br>')}</td></tr>
+          <tr><td><b>15 minit</b></td><td>${(r.akt15||'').replace(/\n/g,'<br>')}</td></tr>
+          <tr><td><b>5 minit</b></td><td>${(r.akt5b||'').replace(/\n/g,'<br>')}</td></tr>
+          <tr><td><b>20 minit</b></td><td>${(r.aktiviti20||[]).join('<br>')}</td></tr>
+          <tr><td><b>10 minit</b></td><td>${(r.akt10||'').replace(/\n/g,'<br>')}</td></tr>
+        </table>
+      </td></tr>
+      <tr><td style="background:#EBF5FB;"><b>REFLEKSI</b></td><td colspan="5" style="color:#1D5B9B; font-weight:bold;">
+        ${r.refYa} / ${r.hadir} orang murid menguasai objektif pembelajaran.<br>
+        ${r.refTidak} / ${r.hadir} orang murid tidak menguasai objektif pembelajaran.<br>
+        Catatan: ${(r.catatan||'').replace(/\n/g,'<br>')}
+      </td></tr>
+    </table>`;
+  }
   return `<table dir="rtl" border="1" cellpadding="6" cellspacing="0" style="width:100%; border-collapse:collapse; font-family:'Amiri',serif; text-align:right; margin-bottom:20px;">
     <tr><th colspan="6" style="background:#4A0E1B; color:#E2C275; font-size:15pt; text-align:center;">${logoTag} رانچڠن ڤڠاجرن هارين</th></tr>
     <tr><td style="background:#F1E9DC;"><b>ميڠݢو</b></td><td>${r.minggu}</td><td style="background:#F1E9DC;"><b>تاريخ</b></td><td>${r.tarikh}</td><td style="background:#F1E9DC;"><b>هاري</b></td><td>${r.hari}</td></tr>
@@ -1207,18 +1699,21 @@ function bukaPratontonSemasa() {
   document.getElementById('preview-kandungan').innerHTML = janaHtmlRPH(kumpulRPH());
   document.getElementById('modal-preview').classList.add('show');
 }
-function muatTurunWord(html, nama) {
-  const doc = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body dir="rtl">${html}</body></html>`;
+function muatTurunWord(html, nama, dir) {
+  const doc = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body dir="${dir || 'ltr'}">${html}</body></html>`;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff', doc], { type: 'application/msword' }));
   a.download = nama; a.click();
 }
-function muatTurunSatuWord() { const r = kumpulRPH(); muatTurunWord(janaHtmlRPH(r), `RPH_M${r.minggu}_${r.kelas}.doc`); }
+function muatTurunSatuWord() {
+  const r = kumpulRPH();
+  muatTurunWord(janaHtmlRPH(r), `RPH_${r.subjek.toUpperCase()}_M${r.minggu}_${r.kelas}.doc`, r.subjek === 'pm' ? 'ltr' : 'rtl');
+}
 function muatTurunMingguanWord() {
   const t = document.getElementById('tapis-minggu').value;
   const list = t === 'semua' ? bacaRekod() : bacaRekod().filter(x => String(x.minggu) === t);
   if (!list.length) return toast('Tiada RPH.');
-  muatTurunWord(list.map(janaHtmlRPH).join('<br style="page-break-before:always;" />'), `RPH_Minggu_${t}.doc`);
+  muatTurunWord(list.map(janaHtmlRPH).join('<br style="page-break-before:always;" />'), `RPH_Minggu_${t}.doc`, 'ltr');
 }
 
 function muatSemulaSemua() {
@@ -1227,9 +1722,11 @@ function muatSemulaSemua() {
   kemaskiniDropdownTakwim();
   pilihMingguPadaBorang();
   tukarTingkatanAktif();
+  initDropdownMoral();
   renderChips('induksi');
   renderChips('aktiviti25');
   autoSyncRefleksi();
+  autoSyncRefleksiPM();
   renderTimetable();
   renderTakwim();
   paparSenaraiRPH();
